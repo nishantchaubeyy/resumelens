@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResumeLens – Resume Scanner</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, confident job-search software; plain words, clear verdicts.
+   IDEA: a scanner. Resume on the left, job on the right, one button, then a graded report like a marked exam paper.
+   PICTURE: the two-panel scan box in the hero; the match-rate gauge and category checklist in the report.
+   COLOUR and TYPE: white with one saturated blue field; green/amber/red only for pass/warn/fail. Plus Jakarta Sans + Inter.
+   LAYOUT: landing (hero scan box, features, FAQ, footer) and a report with a sticky score sidebar; everything stacks below 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0f1b33,#e7ecf6);--mute:light-dark(#56627a,#9aa6bd);--line:light-dark(#e2e7f0,#1d2a44);
+--soft:light-dark(#f3f6fc,#101a2e);--blue:light-dark(#1f5fe0,#6b9bff);--blue2:light-dark(#1747b8,#4f84f5);--bluebg:light-dark(#e8effd,#14223f);--onblue:#ffffff;
+--hero:light-dark(#1f5fe0,#12285a);
+--ok:light-dark(#108a4a,#3fd68a);--okbg:light-dark(#e4f6ec,#0f2a1d);--warn:light-dark(#b86a00,#f2b14c);--warnbg:light-dark(#fff3df,#2e2210);--bad:light-dark(#cf3030,#ff7a7a);--badbg:light-dark(#fde8e8,#33161a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.02em}h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.01em}h3{font-size:19px;font-weight:700}
+a{color:var(--blue)}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:8px;font:800 21px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+nav.scroll{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav a{flex:none;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{background:var(--soft)}nav a[aria-current=page]{color:var(--blue);background:var(--bluebg)}
+.right{display:flex;align-items:center;gap:10px}.who{font-size:14px;color:var(--mute);white-space:nowrap}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:var(--onblue);cursor:pointer;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{background:var(--blue2);border-color:var(--blue2)}
+.ghost{background:transparent!important;color:var(--blue)!important}.ghost:hover{background:var(--bluebg)!important}
+.link{border:0!important;background:none!important;color:var(--blue)!important;padding:0 6px;min-height:36px;font-weight:600}
+.big{min-height:56px;font-size:17px;padding:0 34px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.muted{color:var(--mute)}.small{font-size:13px}
+.view{display:none}.view.on{display:block}
+/* hero + scanner */
+.hero{background:var(--hero);color:var(--onblue);padding-bottom:0}
+.hero .lead{max-width:60ch;font-size:18px;opacity:.92;margin:14px 0 0}
+.hero-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.ticks{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:16px;opacity:.95}.ticks span::before{content:"✓ ";font-weight:800}
+.scanner{background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;margin-top:clamp(24px,4vw,40px);box-shadow:0 -1px 0 var(--line),0 20px 50px rgb(10 30 80/.18);padding:clamp(16px,2.4vw,28px)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.pane{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:330px;background:var(--soft)}
+.pane h3{display:flex;align-items:center;gap:10px}.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--onblue);font-size:14px}
+.drop{flex:1;border:2px dashed var(--blue);border-radius:12px;display:grid;place-items:center;text-align:center;padding:18px;background:var(--bg);cursor:pointer;min-height:150px}
+.drop.over{background:var(--bluebg)}
+.loaded{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:600}
+.loaded span{flex:1;overflow-wrap:anywhere;color:var(--ink);font-weight:500}
+.pane textarea{flex:1;min-height:170px}
+.scanrow{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.status{font-size:14px;min-height:20px;text-align:center;color:var(--mute)}
+/* landing sections */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(26px,4vw,48px);border-bottom:1px solid var(--line)}
+.feat:nth-child(even) .shot{order:-1}
+.feat p{font-size:17px;color:var(--mute);max-width:52ch}
+.shot{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px}
+.weights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.weights div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}.weights b{display:block;font:800 30px "Plus Jakarta Sans",sans-serif;color:var(--blue)}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}.faq summary{cursor:pointer;font-weight:700;font-size:17px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--blue);font-size:22px;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 14px;color:var(--mute);max-width:75ch}
+footer{background:var(--soft);border-top:1px solid var(--line);font-size:14px}
+.fcols{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:24px}.fcols b{display:block;margin-bottom:8px}.fcols a{display:block;color:var(--mute);text-decoration:none;padding:3px 0}
+/* report */
+.report{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+.side{position:sticky;top:76px;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--bg)}
+.gauge{width:100%;max-width:240px;display:block;margin:0 auto}
+.target{font-size:13px;color:var(--mute);text-align:center;margin-top:-4px}
+.cats{margin-top:18px;display:grid;gap:4px}
+.cats a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.cats a:hover{background:var(--soft)}.cats a b{font-weight:600;font-size:15px}
+.cats .track{grid-column:1/-1}
+.iss{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.iss.ok{background:var(--okbg);color:var(--ok)}.iss.warn{background:var(--warnbg);color:var(--warn)}.iss.bad{background:var(--badbg);color:var(--bad)}
+.track{height:7px;border-radius:5px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;border-radius:5px;background:var(--blue);transition:width .6s}
+.sec{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);margin-bottom:22px;background:var(--bg)}
+.sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec>p.muted{margin:0 0 12px}
+.check{display:grid;grid-template-columns:30px minmax(0,11em) minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.ic.ok{background:var(--okbg);color:var(--ok)}.ic.warn{background:var(--warnbg);color:var(--warn)}.ic.bad{background:var(--badbg);color:var(--bad)}
+.check b{font-size:15px}.check p{margin:0;font-size:15px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mute);font-weight:600;font-size:13px}
+td.num,th.num,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.miss td:first-child{color:var(--bad);font-weight:600}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--warnbg);color:var(--warn);white-space:nowrap;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--bluebg);color:var(--blue);white-space:nowrap;font-weight:500}
+.chip.miss{background:var(--badbg);color:var(--bad)}.chip.inf{background:transparent;border:1px solid var(--blue)}
+dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.meter{margin:9px 0}.meter>div:first-child{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.note{padding:12px 16px;border-radius:12px;background:var(--bluebg);font-size:14px;margin-bottom:18px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0;min-height:40px;cursor:pointer}.toggle input{width:18px;height:18px}
+/* jobs etc */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:18px 0}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.job{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.jtop{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:start}.job .meta{font-size:14px;color:var(--mute)}
+.ring{width:64px;height:64px}.jact{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.gap{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gap .track i{background:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:18px}.stat b{display:block;font:800 clamp(26px,3vw,34px) "Plus Jakarta Sans",sans-serif;color:var(--blue)}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pipe div{background:var(--bluebg);border-radius:12px;padding:14px;font-size:14px}.pipe b{display:block;color:var(--blue);margin-bottom:4px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}.spin{animation:none}}
+.lf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:12px}
+fieldset{border:0;padding:0;margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:600;font-size:14px;margin-bottom:8px;padding:0}
+.pill{position:relative;margin:0}.pill input{position:absolute;opacity:0;width:1px;height:1px}.pill span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;color:var(--mute)}
+.pill input:checked+span{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}.pill input:checked+span::before{content:"✓ "}.pill input:focus-visible+span{outline:3px solid var(--warn)}
+.livegrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.plink{display:block;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}.plink b{color:var(--blue)}.plink span{display:block;font-size:13px;color:var(--mute)}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;align-items:start}
+.src{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bluebg);color:var(--blue)}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note.w{background:var(--warnbg)}
+.modal{position:fixed;inset:0;background:rgb(5 15 40/.55);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 30px 80px rgb(0 0 0/.3)}
+@media(max-width:900px){.livegrid{grid-template-columns:minmax(0,1fr)}.lf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.lf{grid-template-columns:minmax(0,1fr)}}
+html{scroll-padding-top:80px}
+@media(max-width:1360px){.who{display:none}}
+@media(max-width:900px){.report{grid-template-columns:minmax(0,1fr)}.side{position:static}.feat,.two{grid-template-columns:minmax(0,1fr)}.feat:nth-child(even) .shot{order:0}.weights,.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.who{display:none}.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.panes{grid-template-columns:minmax(0,1fr)}.hero-top{grid-template-columns:minmax(0,1fr)}.right .btn{display:none}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:minmax(0,1fr)}.check{grid-template-columns:30px minmax(0,1fr)}.check p{grid-column:2}.gap{grid-template-columns:minmax(0,1fr) 4.5em}.gap .track{grid-column:1/-1;order:3}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#scan"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--blue)"/><rect x="8" y="7" width="13" height="17" rx="2" fill="#fff"/><path d="M11 12h7M11 15.5h7M11 19h4" stroke="var(--blue)" stroke-width="1.8" stroke-linecap="round"/><circle cx="21" cy="21" r="5" fill="var(--blue)" stroke="#fff" stroke-width="2.2"/><path d="m24.5 24.5 3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>ResumeLens</a>
+<nav class="scroll" aria-label="Sections"><a href="#scan">Scan</a><a href="#report">Match report</a><a href="#matches">Job matches</a><a href="#live">Live jobs</a><a href="#gaps">Skill gaps</a><a href="#dashboard">Dashboard</a><a href="#how">How it works</a></nav>
+<div class="right"><span class="who" id="who">Guest</span><button class="ghost" id="authBtn" hidden style="min-height:40px">Log in</button><a class="btn" href="#scan" id="ctaTop">Scan resume</a></div>
+</div></header>
+
+<main>
+<!-- SCAN / LANDING -->
+<section class="view" id="v-scan">
+<div class="hero band"><div class="wrap">
+ <div class="hero-top"><div>
+  <h1>See how well your resume matches the job.</h1>
+  <p class="lead">Put your resume next to a job description. ResumeLens reads both the way an applicant tracking system does and tells you exactly which skills, keywords and fixes will raise your match rate.</p>
+  <div class="ticks"><span>Free, no sign-up</span><span>Live jobs from 8 platforms</span><span>PDF, DOCX or text</span></div>
+ </div></div>
+ <div class="scanner" id="scanner">
+  <div class="panes">
+   <div class="pane">
+    <h3><span class="step">1</span>Your resume</h3>
+    <div id="resState"></div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a resume file"><div><b>Drop your resume here</b><br><span class="small muted">or click to upload PDF, DOCX or TXT (max 5 MB)</span></div></div>
+    <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+    <details><summary class="small" style="cursor:pointer;color:var(--blue);font-weight:600;min-height:32px">Paste resume text instead</summary><textarea id="paste" rows="6" placeholder="Paste the full text of your resume"></textarea><button class="ghost" id="pasteUse" style="margin-top:8px">Use pasted text</button></details>
+   </div>
+   <div class="pane">
+    <h3><span class="step">2</span>Job description</h3>
+    <div><label for="pick" class="small">Start from a sample job, or paste a real one</label><select id="pick"></select></div>
+    <textarea id="jd" placeholder="Paste the full job description, including requirements"></textarea>
+   </div>
+  </div>
+  <div class="scanrow"><button class="big" id="scanBtn">Scan</button><button class="ghost" id="sampleBtn">Try the sample resume</button></div>
+  <p class="status" id="status" aria-live="polite"></p>
+ </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+ <h2 style="max-width:22ch">One scan, five things recruiters' software checks</h2>
+ <div id="feats"></div>
+</div></div>
+
+<div class="band" style="background:var(--soft)"><div class="wrap">
+ <h2>How your match rate is calculated</h2>
+ <p class="muted" style="max-width:65ch;margin:10px 0 0">Each category is scored from 0 to 100 and weighted. Hard skills count most, because that's what ATS keyword filters rank on. Aim for 75% or higher before you apply.</p>
+ <div class="weights" id="weights"></div>
+</div></div>
+
+<div class="band"><div class="wrap faq" style="max-width:880px">
+ <h2 style="margin-bottom:14px">Questions</h2>
+ <details><summary>What is an ATS, and why does it matter?</summary><p>An applicant tracking system stores and ranks applications. Recruiters search it by keywords and skills from the job post, so a resume that doesn't use those terms can be skipped even when you're qualified.</p></details>
+ <details><summary>What is a good match rate?</summary><p>75% or higher is a strong target. Between 60% and 75%, a few added skills and keywords usually close the gap. Don't stuff keywords you can't back up in an interview.</p></details>
+ <details><summary>Should I upload a PDF or a Word file?</summary><p>Both work here. Text-based PDFs and DOCX files parse well; scanned PDFs (images of text) can't be read by most ATS, or by this tool.</p></details>
+ <details><summary>Is my resume stored anywhere?</summary><p>Scoring runs in your browser. When the ResumeLens server is running, resume text is also sent to that server to read PDF and DOCX files and to rank live jobs; scans are stored in its database only if you log in. Without an account, history stays in this browser.</p></details>
+ <details><summary>Does it use AI?</summary><p>It uses classical natural language processing: a skill taxonomy with synonyms, rule-based parsing and TF-IDF text similarity. Every score can be traced to a rule, which you can read on the How it works page.</p></details>
+</div></div>
+</section>
+
+<!-- REPORT -->
+<section class="view band" id="v-report"><div class="wrap">
+ <div id="sampleNote" class="note" hidden>This is a <b>sample report</b>: a fictional student's resume scanned against a sample job. <a href="#scan">Scan your own resume</a>.</div>
+ <div class="report">
+  <aside class="side" id="side"></aside>
+  <div id="main"></div>
+ </div>
+</div></section>
+
+<!-- MATCHES -->
+<section class="view band" id="v-matches"><div class="wrap">
+ <h2>Jobs ranked by your fit</h2>
+ <p class="muted" id="matchIntro" style="margin:8px 0 0"></p>
+ <div class="filters">
+  <div><label for="q">Search title or company</label><input id="q" placeholder="e.g. data, frontend, python"></div>
+  <div><label for="loc">Location</label><select id="loc"></select></div>
+  <label class="toggle"><input type="checkbox" id="entry"> Entry level only</label>
+ </div>
+ <div class="jobs" id="jobList"></div>
+ <p class="small muted" style="margin-top:14px">Listings are sample data written for this demo; companies are fictional.</p>
+</div></section>
+
+<!-- LIVE JOBS -->
+<section class="view band" id="v-live"><div class="wrap">
+ <h2>Live jobs and internships</h2>
+ <p class="muted" style="margin:8px 0 18px;max-width:72ch">One search across LinkedIn, Internshala, Unstop, Wellfound, Naukri, Indeed and remote job boards, with every listing ranked by how well it fits your resume.</p>
+ <div class="note w" id="liveOff" hidden><b>Live search needs the ResumeLens server.</b> This copy has no backend, so it can't call job APIs. Run the Flask app from the README and open it at <code>http://localhost:5000</code>. Until then, the direct links open each platform's own search.</div>
+ <form class="sec" id="liveForm">
+  <div class="lf"><div><label for="lq">Role or skills</label><input id="lq" placeholder="e.g. python developer" maxlength="120"></div>
+  <div><label for="lloc">Location</label><input id="lloc" value="India" maxlength="80"></div>
+  <div><label for="lkind">Type</label><select id="lkind"><option value="all">Jobs and internships</option><option value="job">Jobs only</option><option value="internship">Internships only</option></select></div>
+  <button type="submit" style="align-self:end">Search</button></div>
+  <fieldset id="lplat"><legend>Platforms</legend><label class="pill"><input type="checkbox" value="linkedin" checked><span>LinkedIn</span></label><label class="pill"><input type="checkbox" value="internshala" checked><span>Internshala</span></label><label class="pill"><input type="checkbox" value="unstop" checked><span>Unstop</span></label><label class="pill"><input type="checkbox" value="wellfound" checked><span>Wellfound</span></label><label class="pill"><input type="checkbox" value="naukri" checked><span>Naukri</span></label><label class="pill"><input type="checkbox" value="indeed" checked><span>Indeed</span></label><label class="pill"><input type="checkbox" value="remote" checked><span>Remote boards</span></label><label class="pill"><input type="checkbox" value="other" checked><span>Other boards</span></label></fieldset>
+  <label class="toggle"><input type="checkbox" id="lremote"> Remote only</label>
+ </form>
+ <div class="livegrid"><div>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><p id="liveStatus" class="muted" style="margin:0" aria-live="polite"></p><label class="toggle" style="font-weight:500">Sort <select id="lsort" style="width:auto"><option value="match">Best match</option><option value="new">Newest</option></select></label></div>
+  <div class="jobs" id="liveList" style="grid-template-columns:minmax(0,1fr)"></div></div>
+  <aside><div class="sec"><h3>Search directly on</h3><p class="small muted" style="margin:4px 0 0">Opens each site's own search for your query.</p><div id="liveLinks"></div></div>
+  <div class="sec"><h3>Data sources</h3><div id="liveSrc" style="margin-top:8px"></div></div></aside></div>
+</div></section>
+
+<!-- GAPS -->
+<section class="view band" id="v-gaps"><div class="wrap">
+ <h2>Skills that would lift your matches most</h2>
+ <p class="muted" id="gapIntro" style="margin:8px 0 20px"></p>
+ <div class="two">
+  <div class="sec"><h3>Biggest gains</h3><p class="small muted" style="margin:4px 0 6px">Average points gained across your top 6 job matches if you add the skill.</p><div id="gapList"></div></div>
+  <div class="sec"><h3>10-week learning plan</h3><div id="plan"></div></div>
+ </div>
+</div></section>
+
+<!-- DASHBOARD -->
+<section class="view band" id="v-dashboard"><div class="wrap">
+ <h2 id="dashTitle" style="margin-bottom:16px">Your dashboard</h2>
+ <div class="note" id="acct">Checking sign-in…</div>
+ <div id="guestBox" hidden style="margin:-4px 0 20px;max-width:340px"><label for="gname">Your name (stored on this device)</label><input id="gname" placeholder="e.g. Priya Sharma"></div>
+ <div class="stats" id="stats"></div>
+ <div class="two" style="margin-top:22px">
+  <div class="sec"><h3>Match rate over time</h3><div class="fig" id="trend" style="margin-top:10px"><svg id="trendSvg" role="img" aria-label="Match rate trend"></svg></div></div>
+  <div class="sec"><h3>Saved jobs</h3><div id="savedList" style="margin-top:8px"></div></div>
+ </div>
+ <div class="sec"><h3>Scan history</h3><div id="hist" style="margin-top:8px"></div></div>
+</div></section>
+
+<!-- HOW -->
+<section class="view band" id="v-how"><div class="wrap">
+ <h2>How the engine works</h2>
+ <p class="muted" style="margin:8px 0 20px;max-width:70ch">Classical NLP with no API key or model download. Every score traces back to a rule or formula, which makes it easy to explain and test.</p>
+ <div class="pipe">
+  <div><b>1 · Extract</b>PDF text with pdf.js, DOCX with mammoth.js, or pasted text.</div>
+  <div><b>2 · Segment</b>Heading detection splits the resume into summary, education, experience, projects and skills.</div>
+  <div><b>3 · Parse</b>Regex for contact, degree, CGPA and dates; a 110-skill taxonomy with synonyms and implied skills.</div>
+  <div><b>4 · Compare</b>Skills and keywords from the job description are counted in both documents.</div>
+  <div><b>5 · Score</b>Five weighted categories give the match rate; TF-IDF ranks all jobs.</div>
+ </div>
+ <div class="two" style="margin-top:24px">
+  <div class="sec"><h3>Formulas</h3>
+<pre><code>hard   = Σ jd_count(matched skills) / Σ jd_count(all JD skills)
+soft   = same, for soft skills (100 if the JD lists none)
+search = (passes + ½·warnings) / checks   (also recruiter, format)
+match  = 0.5·hard + 0.2·search + 0.1·soft + 0.1·recruiter + 0.1·format
+
+Job ranking (Job matches tab):
+skill  = (2·req_hit + pref_hit) / (2·req + pref)
+text   = cosine(tfidf(resume), tfidf(job)) / best cosine
+fit    = 100·(0.7·skill + 0.3·text) − experience penalty</code></pre>
+  <h3 style="margin-top:18px">Resume health score (100)</h3>
+  <table class="stack"><thead><tr><th>Check</th><th class="num">Max</th><th>Rule</th></tr></thead><tbody id="atsRules"></tbody></table></div>
+  <div class="sec"><h3>Flask backend API</h3>
+  <p class="small muted" style="margin:4px 0 10px">Implemented in <code>backend/</code>. Live job search calls JSearch (Google for Jobs), Adzuna, Remotive and Remote OK in parallel.</p>
+  <table class="stack"><thead><tr><th>Route</th><th>Does</th><th>Library</th></tr></thead><tbody>
+  <tr><td><code>POST /api/upload</code></td><td>PDF/DOCX/TXT to text</td><td>pdfplumber, python-docx</td></tr>
+  <tr><td><code>POST /api/parse</code></td><td>Profile, skills, health score</td><td>re, skill taxonomy</td></tr>
+  <tr><td><code>POST /api/jobs/search</code></td><td>Search, dedupe and rank live jobs</td><td>requests, scikit-learn TF-IDF</td></tr>
+  <tr><td><code>POST /api/jobs/rank</code></td><td>Rank any job list</td><td>scikit-learn</td></tr>
+  <tr><td><code>/api/auth/*</code></td><td>Register, log in, log out</td><td>Flask-Login, Werkzeug hashing</td></tr>
+  <tr><td><code>/api/history</code>, <code>/api/saved</code></td><td>Per-user scans and saved jobs</td><td>Flask-SQLAlchemy, SQLite</td></tr>
+  </tbody></table></div>
+ </div>
+</div></section>
+</main>
+
+<div class="modal" id="authModal" hidden><form class="mbox" id="authForm" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="authTitle">Log in to ResumeLens</h3><button type="button" class="link" id="aClose" aria-label="Close">✕</button></div>
+ <div id="anameRow"><label for="aname">Full name</label><input id="aname" autocomplete="name" maxlength="120"></div>
+ <div><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email" required></div>
+ <div><label for="apw">Password</label><input id="apw" type="password" minlength="8" required autocomplete="current-password"><span class="small muted">At least 8 characters.</span></div>
+ <p id="aErr" class="small" style="color:var(--bad);margin:0" aria-live="polite"></p>
+ <button type="submit" id="aSubmit">Log in</button><button type="button" class="link" id="aSwitch">New here? Create an account</button>
+</form></div>
+<footer class="band"><div class="wrap fcols">
+ <div><b style="font:800 18px 'Plus Jakarta Sans',sans-serif">ResumeLens</b><p class="muted" style="margin:6px 0 0;max-width:36ch">AI-powered resume intelligence and job matching. A capstone project demo; resumes are processed only in your browser.</p></div>
+ <div><b>Product</b><a href="#scan">Resume scanner</a><a href="#report">Match report</a><a href="#matches">Job matches</a></div>
+ <div><b>Career tools</b><a href="#gaps">Skill gaps</a><a href="#dashboard">Dashboard</a></div>
+ <div><b>Project</b><a href="#how">How it works</a><a href="#how">Flask mapping</a></div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+/* ---------- Skill taxonomy: [canonical, category, aliases] ---------- */
+const SK=[
+['Python','Languages','python|python3'],['Java','Languages','java|core java'],['JavaScript','Languages','javascript|js|es6|ecmascript'],['TypeScript','Languages','typescript'],
+['C++','Languages','c++|cpp'],['C','Languages','c programming|c language|c/c++'],['C#','Languages','c#|csharp'],['Go','Languages','golang'],['Rust','Languages','rust'],['Kotlin','Languages','kotlin'],
+['Swift','Languages','swift'],['PHP','Languages','php'],['Ruby','Languages','ruby'],['R','Languages','r programming|rstudio|r language'],['MATLAB','Languages','matlab'],['Scala','Languages','scala'],
+['Dart','Languages','dart'],['Bash','Languages','bash|shell scripting|shell script'],['SQL','Languages','sql|pl/sql|t-sql'],
+['HTML','Web','html|html5'],['CSS','Web','css|css3|sass|scss'],['React','Web','react|react.js|reactjs'],['Angular','Web','angular|angularjs|angular.js'],['Vue.js','Web','vue|vue.js|vuejs'],
+['Next.js','Web','next.js|nextjs'],['Node.js','Web','node.js|nodejs|node js'],['Express.js','Web','express.js|expressjs'],['Django','Web','django'],['Flask','Web','flask'],['FastAPI','Web','fastapi'],
+['Spring Boot','Web','spring boot|springboot|spring framework'],['REST APIs','Web','rest api|rest apis|restful|restful apis'],['GraphQL','Web','graphql'],['Tailwind CSS','Web','tailwind|tailwindcss|tailwind css'],
+['Bootstrap','Web','bootstrap'],['jQuery','Web','jquery'],['Redux','Web','redux'],['ASP.NET','Web','asp.net|.net|dotnet'],['Microservices','Web','microservices|microservice'],
+['Machine Learning','Data & AI','machine learning|ml'],['Deep Learning','Data & AI','deep learning|neural networks|cnn|rnn|lstm'],['NLP','Data & AI','nlp|natural language processing'],
+['Computer Vision','Data & AI','computer vision|image processing'],['TensorFlow','Data & AI','tensorflow'],['PyTorch','Data & AI','pytorch'],['Keras','Data & AI','keras'],['scikit-learn','Data & AI','scikit-learn|sklearn|scikit learn'],
+['Pandas','Data & AI','pandas'],['NumPy','Data & AI','numpy'],['Matplotlib','Data & AI','matplotlib'],['Seaborn','Data & AI','seaborn'],['OpenCV','Data & AI','opencv'],
+['LLMs','Data & AI','llm|llms|large language models|generative ai|genai|gen ai|prompt engineering'],['Hugging Face','Data & AI','hugging face|huggingface'],['Statistics','Data & AI','statistics|statistical analysis|probability'],
+['Data Analysis','Data & AI','data analysis|data analytics|exploratory data analysis|eda'],['Data Visualization','Data & AI','data visualization|data visualisation|dashboards'],
+['Power BI','Data & AI','power bi|powerbi'],['Tableau','Data & AI','tableau'],['Excel','Data & AI','excel|ms excel|microsoft excel|advanced excel'],['Spark','Data & AI','spark|apache spark|pyspark'],
+['Hadoop','Data & AI','hadoop'],['Kafka','Data & AI','kafka|apache kafka'],['Airflow','Data & AI','airflow|apache airflow'],
+['MySQL','Databases','mysql'],['PostgreSQL','Databases','postgresql|postgres'],['MongoDB','Databases','mongodb|mongo db'],['SQLite','Databases','sqlite'],['Redis','Databases','redis'],
+['Firebase','Databases','firebase|firestore'],['Oracle DB','Databases','oracle|oracle db'],
+['AWS','Cloud & DevOps','aws|amazon web services|ec2|s3'],['Azure','Cloud & DevOps','azure|microsoft azure'],['GCP','Cloud & DevOps','gcp|google cloud'],['Docker','Cloud & DevOps','docker|containerization'],
+['Kubernetes','Cloud & DevOps','kubernetes|k8s'],['Git','Cloud & DevOps','git|version control'],['GitHub','Cloud & DevOps','github'],['CI/CD','Cloud & DevOps','ci/cd|ci cd|continuous integration|github actions'],
+['Jenkins','Cloud & DevOps','jenkins'],['Linux','Cloud & DevOps','linux|ubuntu|unix'],['Terraform','Cloud & DevOps','terraform'],
+['Android','Mobile','android|android studio'],['Flutter','Mobile','flutter'],['React Native','Mobile','react native'],['iOS','Mobile','ios|swiftui'],
+['Selenium','Testing','selenium'],['JUnit','Testing','junit'],['Jest','Testing','jest'],['PyTest','Testing','pytest'],['Manual Testing','Testing','manual testing|test cases|software testing'],['Postman','Testing','postman'],
+['Data Structures','CS Fundamentals','data structures|dsa'],['Algorithms','CS Fundamentals','algorithms|dsa'],['OOP','CS Fundamentals','oop|oops|object oriented programming|object-oriented programming'],
+['DBMS','CS Fundamentals','dbms|database management'],['Operating Systems','CS Fundamentals','operating systems|operating system'],['Computer Networks','CS Fundamentals','computer networks|networking|tcp/ip'],
+['System Design','CS Fundamentals','system design|low level design|high level design'],['Cybersecurity','CS Fundamentals','cybersecurity|cyber security|network security|ethical hacking|penetration testing'],
+['Figma','Design & Process','figma'],['UI/UX','Design & Process','ui/ux|ux design|ui design|user experience|wireframing|prototyping'],['Agile','Design & Process','agile|scrum|kanban'],['Jira','Design & Process','jira'],
+['Communication','Soft skills','communication|presentation skills'],['Teamwork','Soft skills','teamwork|team player|collaboration'],['Leadership','Soft skills','leadership|led a team|team lead'],['Problem Solving','Soft skills','problem solving|problem-solving|analytical skills'],['Time Management','Soft skills','time management|prioritization|prioritisation'],['Adaptability','Soft skills','adaptability|adaptable|fast learner|quick learner'],['Attention to Detail','Soft skills','attention to detail|detail-oriented|detail oriented'],['Critical Thinking','Soft skills','critical thinking'],['Customer Service','Soft skills','customer service|customer support|client handling']
+].map(([name,cat,al])=>{const src='(?<![a-z0-9])(?:'+al.split('|').map(rxEsc).join('|')+')(?![a-z0-9+#])';return{name,cat,rx:new RegExp(src,'i'),rxg:new RegExp(src,'gi')}});
+const SKX={};SK.forEach(s=>SKX[s.name]=s.rxg);
+const CAT={};SK.forEach(s=>CAT[s.name]=s.cat);
+const IMPLIES={MySQL:['SQL'],PostgreSQL:['SQL'],SQLite:['SQL'],'Oracle DB':['SQL'],React:['JavaScript'],'Node.js':['JavaScript'],'Express.js':['Node.js','JavaScript'],TypeScript:['JavaScript'],
+'Next.js':['React','JavaScript'],Redux:['React'],'Vue.js':['JavaScript'],Angular:['TypeScript'],Django:['Python'],Flask:['Python'],FastAPI:['Python'],'Spring Boot':['Java'],Pandas:['Python'],NumPy:['Python'],
+'scikit-learn':['Machine Learning','Python'],TensorFlow:['Deep Learning','Machine Learning'],PyTorch:['Deep Learning','Machine Learning'],Keras:['Deep Learning'],'Deep Learning':['Machine Learning'],
+OpenCV:['Computer Vision'],'Hugging Face':['NLP'],LLMs:['NLP'],GitHub:['Git'],Kubernetes:['Docker'],Flutter:['Dart'],'React Native':['React'],Jenkins:['CI/CD'],'Power BI':['Data Visualization'],Tableau:['Data Visualization'],
+Matplotlib:['Data Visualization'],Seaborn:['Data Visualization'],Spark:['Data Analysis'],Kotlin:['Android']};
+
+/* ---------- Sample jobs (fictional) ---------- */
+const JOBS=[
+['Junior Python Developer','Nimbus Fintech','Bengaluru',0,'Python|Flask|SQL|REST APIs|Git','Docker|PostgreSQL|PyTest|AWS','Build and maintain Python microservices and REST APIs for lending products, write tests, and work with SQL databases.'],
+['Machine Learning Engineer (Graduate)','Aster Analytics','Hyderabad',0,'Python|Machine Learning|scikit-learn|Pandas|NumPy','TensorFlow|PyTorch|Docker|SQL|Statistics','Train, evaluate and deploy machine learning models on customer data; feature engineering, model evaluation and experiment tracking.'],
+['Data Analyst','Brightcart Retail','Pune',0,'SQL|Excel|Power BI|Data Analysis|Statistics','Python|Pandas|Tableau|Communication','Analyse sales and customer data, build dashboards and reports, and present insights to category managers.'],
+['Frontend Developer','Pixelloom Studio','Remote',0,'JavaScript|React|HTML|CSS|Git','TypeScript|Redux|Tailwind CSS|Figma|Jest','Build responsive, accessible web interfaces in React from Figma designs and ship features with the product team.'],
+['Full Stack Developer (MERN)','Quickserve Labs','Gurugram',1,'MongoDB|Express.js|React|Node.js|JavaScript','TypeScript|Docker|AWS|REST APIs|Redux','Own features end to end across a MERN stack: APIs, database schemas and React front end for a food-delivery platform.'],
+['Backend Engineer – Java','Ledgerline','Chennai',1,'Java|Spring Boot|SQL|REST APIs|Git','Microservices|Docker|Kubernetes|Kafka|PostgreSQL','Design Spring Boot microservices for payments, write efficient SQL and build reliable REST APIs.'],
+['DevOps Engineer','Cloudharbor','Bengaluru',2,'Linux|Docker|Kubernetes|AWS|CI/CD','Terraform|Jenkins|Bash|Python|Git','Automate deployments, manage Kubernetes clusters on AWS, and build CI/CD pipelines and monitoring.'],
+['NLP Engineer','Lexi AI','Bengaluru',1,'Python|NLP|Deep Learning|PyTorch','Hugging Face|LLMs|TensorFlow|Docker|SQL','Build text classification, entity extraction and search models; fine-tune transformer language models.'],
+['Computer Vision Intern','Optiq Robotics','Pune',0,'Python|OpenCV|Computer Vision|Deep Learning','TensorFlow|PyTorch|NumPy|Linux|C++','Develop image processing and object detection pipelines for warehouse robots using deep learning.'],
+['Android Developer','Tapnest','Hyderabad',0,'Kotlin|Android|Java|Git','Firebase|REST APIs|SQLite|Figma','Build native Android apps in Kotlin, integrate REST APIs and Firebase, and publish to the Play Store.'],
+['Flutter Developer','Swiftnest Apps','Remote',0,'Flutter|Dart|Firebase|Git','REST APIs|Android|iOS|Figma','Create cross-platform mobile apps with Flutter and Dart backed by Firebase.'],
+['QA Automation Engineer','Assurely Systems','Noida',0,'Selenium|Java|Manual Testing|SQL','Postman|Jenkins|JUnit|Agile|Jira','Write manual and automated test cases with Selenium, run regression suites and report defects in Jira.'],
+['Data Engineer','Streamforge','Bengaluru',2,'Python|SQL|Spark|AWS','Hadoop|Kafka|Airflow|Docker|PostgreSQL','Build batch and streaming data pipelines with Spark and Airflow on AWS; model data for analytics.'],
+['Cloud Support Associate','Skyvault','Hyderabad',0,'AWS|Linux|Computer Networks|Communication','Azure|Bash|Docker|Python','Help customers troubleshoot cloud infrastructure, networking and Linux servers on AWS.'],
+['UI/UX Designer','Formfold','Mumbai',0,'Figma|UI/UX|Communication','HTML|CSS|Problem Solving|Agile','Research users, wireframe and prototype flows in Figma, and hand off polished designs to developers.'],
+['Business Intelligence Analyst','Metricore','Chennai',1,'SQL|Power BI|Tableau|Excel|Data Visualization','Python|Statistics|Communication','Build BI dashboards and data models, define KPIs, and automate reporting for leadership.'],
+['Python Django Developer','Codewell Edtech','Kochi',0,'Python|Django|PostgreSQL|REST APIs|Git','Docker|Redis|AWS|JavaScript','Develop Django web applications and REST APIs for an online learning platform.'],
+['Cybersecurity Analyst (Trainee)','Shieldgrid','Gurugram',0,'Cybersecurity|Linux|Computer Networks|Python','Bash|SQL|Communication','Monitor security alerts, investigate incidents and run vulnerability assessments.'],
+['Generative AI Developer','Promptworks','Remote',1,'Python|LLMs|FastAPI|Hugging Face','Docker|AWS|NLP|PostgreSQL|React','Build LLM-powered applications: retrieval pipelines, prompt design and FastAPI services.'],
+['Software Engineer (New Grad)','Orbitstack','Bengaluru',0,'Data Structures|Algorithms|OOP|Java|SQL','Python|Git|System Design|Operating Systems|DBMS','Solve problems with strong data structures and algorithms, write clean object-oriented code, and ship backend features.']
+].map(([title,co,loc,min,req,pref,desc],i)=>({id:'j'+(i+1),title,co,loc,min,req:req.split('|'),pref:pref.split('|'),desc}));
+
+const LEARN={Python:'https://docs.python.org/3/tutorial/',JavaScript:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide',HTML:'https://developer.mozilla.org/en-US/docs/Learn/HTML',
+CSS:'https://developer.mozilla.org/en-US/docs/Learn/CSS',React:'https://react.dev/learn',TypeScript:'https://www.typescriptlang.org/docs/handbook/intro.html','Node.js':'https://nodejs.org/en/learn',
+Docker:'https://docs.docker.com/get-started/',Kubernetes:'https://kubernetes.io/docs/tutorials/',Git:'https://git-scm.com/book/en/v2',PostgreSQL:'https://www.postgresql.org/docs/current/tutorial.html',
+SQL:'https://www.postgresql.org/docs/current/tutorial.html','scikit-learn':'https://scikit-learn.org/stable/tutorial/index.html',Pandas:'https://pandas.pydata.org/docs/getting_started/index.html',
+TensorFlow:'https://www.tensorflow.org/tutorials',PyTorch:'https://pytorch.org/tutorials/',Flask:'https://flask.palletsprojects.com/en/stable/tutorial/',Django:'https://docs.djangoproject.com/en/stable/intro/tutorial01/',
+FastAPI:'https://fastapi.tiangolo.com/tutorial/',AWS:'https://aws.amazon.com/training/','Power BI':'https://learn.microsoft.com/en-us/training/powerplatform/power-bi',Kotlin:'https://kotlinlang.org/docs/getting-started.html',
+Flutter:'https://docs.flutter.dev/get-started',MongoDB:'https://learn.mongodb.com/','Hugging Face':'https://huggingface.co/learn',Linux:'https://linuxjourney.com/'};
+const learnUrl=s=>LEARN[s]||'https://www.freecodecamp.org/news/search/?query='+encodeURIComponent(s);
+
+/* ---------- Parsing ---------- */
+const HEAD=[['summary',/^(professional |career )?(summary|objective|profile|about me)$/],['education',/^(education|academic (details|background|qualifications?)|educational qualifications?)$/],
+['experience',/^((work|professional|relevant|industry) )?(experience|employment( history)?|internships?|work history|internship experience)$/],['projects',/^((academic|personal|key|major) )?projects?$/],
+['skills',/^((technical|key|core) )?skills?( (&|and) (tools|technologies|interests))?$|^tech(nical)? stack$|^technologies$/],['certifications',/^(certifications?|courses|certifications? (&|and) courses|licenses)$/],
+['achievements',/^(achievements|awards|accomplishments|honou?rs|extra.?curricular( activities)?|positions? of responsibility|leadership)$/],['other',/^(hobbies|interests|languages|publications|references|declaration|personal details)$/]];
+function sections(text){
+  const out={top:[]};let cur='top';
+  for(const raw of text.split('\n')){const l=raw.trim();if(!l)continue;
+    const h=l.toLowerCase().replace(/[:\-–—|•]+$/,'').trim();
+    const m=h.length<45&&HEAD.find(([,r])=>r.test(h));
+    if(m){cur=m[0];out[cur]=out[cur]||[];continue}
+    (out[cur]=out[cur]||[]).push(l)}
+  return out}
+const MON='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+const RANGE=new RegExp(`(?:\\b(${MON})[a-z]*\\.?,?\\s*)?(?:(\\d{1,2})[\\/.-])?((?:19|20)\\d{2})\\s*(?:-|–|—|to|till)\\s*(?:\\b(${MON})[a-z]*\\.?,?\\s*)?(?:(\\d{1,2})[\\/.-])?((?:19|20)\\d{2}|present|current|now|date|ongoing)`,'gi');
+function expYears(lines){
+  const now=new Date(),iv=[];const mi=m=>m?MON.split('|').indexOf(m.toLowerCase().slice(0,3)):-1;
+  for(const m of lines.join('\n').matchAll(RANGE)){
+    const sm=m[1]?mi(m[1]):m[2]?+m[2]-1:0,sy=+m[3];
+    let ey,em;if(/^\d/.test(m[6])){ey=+m[6];em=m[4]?mi(m[4]):m[5]?+m[5]-1:(m[1]||m[2]?11:0)}else{ey=now.getFullYear();em=now.getMonth()}
+    const a=sy*12+sm,b=ey*12+em+1;if(b>a&&b-a<600)iv.push([a,b])}
+  iv.sort((x,y)=>x[0]-y[0]);let tot=0,ce=-1;
+  for(const[a,b]of iv){if(a>=ce){tot+=b-a;ce=b}else if(b>ce){tot+=b-ce;ce=b}}
+  return Math.round(tot/12*10)/10}
+function extractSkills(text){
+  const found=new Set();for(const s of SK)if(s.rx.test(text))found.add(s.name);
+  const inferred=new Set();let grew=true;
+  while(grew){grew=false;for(const s of [...found,...inferred])for(const t of IMPLIES[s]||[])if(!found.has(t)&&!inferred.has(t)){inferred.add(t);grew=true}}
+  return{found,inferred,all:new Set([...found,...inferred])}}
+function parseResume(raw){
+  const text=raw.replace(/\r/g,'').replace(/[•●▪‣⁃▪◦]/g,'\n• ').replace(/[ \t]+/g,' ');
+  const low=text.toLowerCase(),sec=sections(text);
+  const email=(text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[''])[0];
+  const phone=((text.match(/\+?\d[\d ().-]{8,16}\d/g)||[]).find(p=>p.replace(/\D/g,'').length>=10&&p.replace(/\D/g,'').length<=13)||'').trim();
+  const linkedin=(low.match(/linkedin\.com\/in\/[\w-]+/)||[''])[0],github=(low.match(/github\.com\/[\w-]+/)||[''])[0];
+  let name='';for(const l of text.split('\n').slice(0,6).map(s=>s.trim())){if(/^[A-Za-z][A-Za-z.'-]*(\s+[A-Za-z][A-Za-z.'-]*){1,3}$/.test(l)&&!/resume|curriculum|vitae|@/i.test(l)){name=l.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());break}}
+  const eduT=(sec.education||[]).join('\n')||text,eduL=eduT.toLowerCase();
+  const DEG=[['Ph.D.',/\bph\.?\s?d\b/],['M.Tech',/\bm\.?\s?tech\b|master of technology/],['MCA',/\bmca\b|master of computer applications/],['MBA',/\bmba\b/],['M.Sc',/\bm\.?\s?sc\b|master of science/],
+    ['B.Tech',/\bb\.?\s?tech\b|bachelor of technology/],['B.E.',/\bb\.?\s?e\.?\b(?=\s|$|,| in)|bachelor of engineering/],['BCA',/\bbca\b|bachelor of computer applications/],['B.Sc',/\bb\.?\s?sc\b|bachelor of science/],['B.Com',/\bb\.?\s?com\b/],['Diploma',/\bdiploma\b/]];
+  const degree=(DEG.find(([,r])=>r.test(eduL))||[''])[0];
+  const g=eduL.match(/\b(?:c\.?g\.?p\.?a|s\.?g\.?p\.?a|gpa)\b\s*[:\-–]?\s*(\d{1,2}(?:\.\d{1,2})?)(?:\s*\/\s*(10|4)(?:\.0)?)?/);
+  const pc=eduL.match(/(\d{2}(?:\.\d{1,2})?)\s*%/);
+  const grade=g?g[1]+(g[2]?'/'+g[2]:'')+' CGPA':pc?pc[1]+'%':'';
+  const yrs=[...eduT.matchAll(/(?:19|20)\d{2}/g)].map(m=>+m[0]).filter(y=>y<2035);
+  const expLines=sec.experience||[],years=expYears(expLines);
+  const sk=extractSkills(low);
+  const words=(low.match(/[a-z][a-z'+#.-]*/g)||[]).length;
+  return{text,low,sec,name,email,phone,linkedin,github,degree,grade,gradYear:yrs.length?Math.max(...yrs):'',years,
+    internships:expLines.filter(l=>/\bintern(ship)?\b/i.test(l)).length,skills:sk,words}}
+
+/* ---------- ATS score ---------- */
+const VERBS='achieved|analysed|analyzed|architected|automated|built|collaborated|configured|created|delivered|deployed|designed|developed|engineered|enhanced|implemented|improved|increased|integrated|launched|led|managed|mentored|migrated|optimized|optimised|organized|reduced|refactored|researched|resolved|scaled|shipped|simplified|streamlined|tested|trained|wrote'.split('|');
+const RULES=[['contact','Contact details',10,'Email 4, phone 3, LinkedIn or GitHub 3'],['sections','Standard sections',20,'Education 5, experience 5, projects 4, skills 6'],
+['skills','Skill coverage',20,'1.5 per recognised skill'],['verbs','Action verbs',15,'1.5 per distinct verb in bullets'],['impact','Quantified impact',15,'3 per measurable result (%, counts, time)'],
+['length','Length',10,'350–900 words is ideal'],['clarity','Clarity',10,'Minus first-person pronouns and weak phrases']];
+function atsScore(p){
+  const s={},tips=[];const has=k=>(p.sec[k]||[]).length>0;
+  s.contact=(p.email?4:0)+(p.phone?3:0)+(p.linkedin||p.github?3:0);
+  if(!p.email)tips.push('Add a professional email address at the top.');if(!p.phone)tips.push('Add a phone number with country code.');
+  if(!p.linkedin&&!p.github)tips.push('Link your LinkedIn and GitHub profiles; recruiters check them.');
+  s.sections=(has('education')?5:0)+(has('experience')?5:0)+(has('projects')?4:0)+(has('skills')?6:0);
+  for(const[k,t]of[['education','Education'],['experience','Experience or Internships'],['projects','Projects'],['skills','Skills']])if(!has(k))tips.push(`Add a clearly titled “${t}” heading so ATS parsers can find that section.`);
+  const n=p.skills.found.size;s.skills=Math.min(20,Math.round(n*1.5));if(n<10)tips.push(`Only ${n} skills were recognised. List tools and technologies explicitly in a Skills section.`);
+  const bullets=[...(p.sec.experience||[]),...(p.sec.projects||[])].join('\n').toLowerCase();
+  const verbs=VERBS.filter(v=>new RegExp('\\b'+v+'\\b').test(bullets));s.verbs=Math.min(15,Math.round(verbs.length*1.5));
+  if(verbs.length<8)tips.push('Start bullets with strong action verbs such as built, optimised, deployed or reduced.');
+  const imp=(bullets.match(/\b\d[\d,.]*\s*(%|x\b|\+|k\b|lakh|crore|users|customers|students|requests|records|ms\b|seconds|hours|days|times|members|clients|downloads|classes|resumes|images)/g)||[]).length;
+  s.impact=Math.min(15,imp*3);if(imp<5)tips.push('Quantify results: “cut load time by 40%” beats “improved performance”.');
+  s.length=p.words>=350&&p.words<=900?10:(p.words>=200&&p.words<=1200?6:3);
+  if(p.words<350)tips.push(`At ${p.words} words the resume is thin; describe projects and impact in more detail.`);if(p.words>900)tips.push(`At ${p.words} words it may run past one page; trim older or less relevant items.`);
+  const pro=(p.low.match(/\b(i|me|my)\b/g)||[]).length,weak=(p.low.match(/responsible for|worked on|helped with|various|etc\.|hardworking|go-getter/g)||[]).length;
+  s.clarity=Math.max(0,10-Math.min(5,pro)-Math.min(5,weak*2));
+  if(pro)tips.push('Drop first-person words (I, me, my); resume bullets are written without them.');if(weak)tips.push('Replace vague phrases like “responsible for” or “worked on” with what you achieved.');
+  const total=Object.values(s).reduce((a,b)=>a+b,0);
+  return{total,parts:RULES.map(([k,l,max])=>({k,l,max,v:s[k]})),tips:tips.slice(0,7),verbs:verbs.length,impact:imp}}
+
+/* ---------- TF-IDF matching ---------- */
+const STOP=new Set('a an the and or of to in on for with at by from as is are be this that it its your you we our will can using use used build building work working into across end via per job role team new'.split(' '));
+const toks=t=>(t.toLowerCase().match(/[a-z][a-z0-9+#.]*/g)||[]).map(w=>w.replace(/\.+$/,'')).filter(w=>w.length>1&&!STOP.has(w)).map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w);
+const JOBTOK=JOBS.map(j=>toks(j.title+' '+j.desc+' '+j.req.join(' ')+' '+j.req.join(' ')+' '+j.pref.join(' ')));
+function tfidf(docs){const df={};docs.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));const N=docs.length;
+  return docs.map(d=>{const tf={};d.forEach(w=>tf[w]=(tf[w]||0)+1);const v={};let nrm=0;for(const w in tf){v[w]=(tf[w]/d.length)*(Math.log((N+1)/(df[w]+1))+1);nrm+=v[w]**2}nrm=Math.sqrt(nrm)||1;for(const w in v)v[w]/=nrm;return v})}
+const cos=(a,b)=>{let s=0;for(const w in a)if(b[w])s+=a[w]*b[w];return s};
+function scoreJob(p,j,text,best){
+  const has=s=>p.skills.all.has(s);const rh=j.req.filter(has),ph=j.pref.filter(has);
+  const skill=(2*rh.length+ph.length)/(2*j.req.length+j.pref.length||1);
+  const tx=best?Math.min(1,text/best):0,exp=Math.min(25,Math.round(8*Math.max(0,j.min-p.years)));
+  const score=Math.max(0,Math.min(99,Math.round(100*(0.7*skill+0.3*tx))-exp));
+  return{job:j,score,skill,tx,exp,hit:[...rh,...ph],miss:j.req.filter(s=>!has(s)),missPref:j.pref.filter(s=>!has(s))}}
+function matchJobs(p){
+  const vec=tfidf([...JOBTOK,toks(p.text)]),r=vec.pop(),c=vec.map(v=>cos(r,v)),best=Math.max(...c);
+  return JOBS.map((j,i)=>scoreJob(p,j,c[i],best)).sort((a,b)=>b.score-a.score)}
+function skillGaps(p,ms){
+  const top=ms.slice(0,6),cand=new Set();top.forEach(m=>[...m.miss,...m.missPref].forEach(s=>cand.add(s)));
+  const vec=tfidf([...JOBTOK,toks(p.text)]),r=vec.pop(),c=vec.map(v=>cos(r,v)),best=Math.max(...c);
+  const base=top.reduce((a,m)=>a+m.score,0)/top.length;
+  return[...cand].map(s=>{const q={...p,skills:{...p.skills,all:new Set([...p.skills.all,s])}};
+    const after=top.reduce((a,m)=>a+scoreJob(q,m.job,c[JOBS.indexOf(m.job)],best).score,0)/top.length;
+    return{s,gain:Math.round((after-base)*10)/10,req:top.filter(m=>m.job.req.includes(s)).length,any:JOBS.filter(j=>j.req.includes(s)||j.pref.includes(s)).length}})
+   .filter(g=>g.gain>0).sort((a,b)=>b.gain-a.gain||b.req-a.req).slice(0,10)}
+
+/* ---------- Text extraction ---------- */
+const libs={};
+function load(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)}))}
+const PDFV='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function extractText(file){
+  const name=file.name.toLowerCase(),buf=await file.arrayBuffer();
+  if(name.endsWith('.txt'))return new TextDecoder().decode(buf);
+  if(name.endsWith('.docx')){await load('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');return(await window.mammoth.extractRawText({arrayBuffer:buf})).value}
+  if(name.endsWith('.pdf')){await load(PDFV+'pdf.min.js');const L=window.pdfjsLib;
+    if(!L.GlobalWorkerOptions.workerPort&&!L.GlobalWorkerOptions.workerSrc){try{L.GlobalWorkerOptions.workerPort=new Worker(URL.createObjectURL(new Blob([`importScripts("${PDFV}pdf.worker.min.js")`],{type:'text/javascript'})))}catch(e){L.GlobalWorkerOptions.workerSrc=PDFV+'pdf.worker.min.js'}}
+    const doc=await L.getDocument({data:buf}).promise;let out='';
+    for(let i=1;i<=doc.numPages;i++){const tc=await(await doc.getPage(i)).getTextContent();let lastY=null;
+      for(const it of tc.items){const y=it.transform?it.transform[5]:null;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>3)out+='\n';out+=it.str+(it.hasEOL?'\n':' ');lastY=y}out+='\n'}
+    return out}
+  throw new Error('Unsupported file type. Use PDF, DOCX or TXT.')}
+
+/* ---------- Server API (Flask backend) ---------- */
+let SERVER=false;
+async function api(path,opts={}){
+  const isForm=opts.body instanceof FormData,o={credentials:'same-origin',method:opts.method||'GET',headers:{}};
+  if(opts.body!==undefined){o.body=isForm?opts.body:JSON.stringify(opts.body);if(!isForm)o.headers['Content-Type']='application/json'}
+  const r=await fetch(path,o);let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error(d.error||('Server error '+r.status));err.status=r.status;throw err}
+  return d}
+async function checkServer(){
+  if(!/^https?:$/.test(location.protocol))return false;
+  try{const d=await Promise.race([api('/api/health'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),3000))]);return d&&d.service==='resumelens'}catch(e){return false}}
+
+/* ---------- Storage: ResumeLens account (server) > Claude account (artifact db) > this browser ---------- */
+const LKEY='resumelens.v1';
+const store={mode:'local',items:[],saved:[],guest:'',col:null,uname:'',user:null};
+function jobSummary(j){if(!j)return null;
+  return j.req?{id:j.id,title:j.title,company:j.co,location:j.loc,url:'',source:'Sample listing'}
+    :{id:j.id,title:j.title,company:j.company,location:j.location,url:j.url,source:j.source,match:j.match??null}}
+const normSaved=a=>(a||[]).map(x=>typeof x==='string'?jobSummary(JOBS.find(j=>j.id===x)):x).filter(Boolean);
+try{const o=JSON.parse(localStorage.getItem(LKEY)||'{}');store.items=o.items||[];store.saved=normSaved(o.saved);store.guest=o.guest||''}catch(e){}
+const localSave=()=>{try{localStorage.setItem(LKEY,JSON.stringify({items:store.items,saved:store.saved,guest:store.guest}))}catch(e){}};
+const isSaved=id=>store.saved.some(s=>s.id===id);
+async function serverLoad(){
+  const[h,s]=await Promise.all([api('/api/history'),api('/api/saved')]);
+  store.items=(h.items||[]).sort((a,b)=>b.ts-a.ts);store.saved=s.items||[];store.mode='server'}
+async function cloudInit(){
+  try{const[user,db]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]);
+    if(!user||!db){renderAcct();return}
+    const uid=await user.id();if(!uid){renderAcct();return}
+    try{const me=await user.me();store.uname=me&&me.name||''}catch(e){}
+    const col=db.collection('data/users/'+uid);
+    const snap=await Promise.race([col.get(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+    store.col=col;store.mode='cloud';
+    const it=[],sv=[];snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(d.id==='saved')sv.push(...(v.items||v.ids||[]));else if(d.id.startsWith('a-'))it.push(v)});
+    store.items=it.sort((a,b)=>b.ts-a.ts);store.saved=normSaved(sv)}catch(e){store.mode='local'}
+  renderAcct();renderDash();renderJobs()}
+async function put(item){
+  store.items.unshift(item);
+  if(store.mode==='server'){try{await api('/api/history',{method:'POST',body:item})}catch(e){setStatus('Scan done, but it could not be saved: '+esc(e.message))}}
+  else if(store.mode==='cloud'){try{await store.col.doc(item.id).set(item)}catch(e){store.mode='local';renderAcct()}}
+  if(store.mode==='local')localSave();renderDash()}
+async function del(id){
+  store.items=store.items.filter(i=>i.id!==id);
+  if(store.mode==='server'){try{await api('/api/history/'+encodeURIComponent(id),{method:'DELETE'})}catch(e){}}
+  else if(store.mode==='cloud'){try{await store.col.doc(id).delete()}catch(e){}}else localSave();renderDash()}
+function jobById(id){return JOBS.find(j=>j.id===id)||LIVE.jobs.find(j=>j.id===id)||store.saved.find(s=>s.id===id)}
+async function toggleSave(id){
+  const j=jobById(id);if(!j)return;const sum=j.req||j.description!==undefined?jobSummary(j):j;
+  const was=isSaved(id);
+  store.saved=was?store.saved.filter(x=>x.id!==id):[sum,...store.saved];
+  if(store.mode==='server'){try{await api('/api/saved/toggle',{method:'POST',body:sum})}catch(e){}}
+  else if(store.mode==='cloud'){try{await store.col.doc('saved').set({items:store.saved})}catch(e){store.mode='local';renderAcct()}}
+  if(store.mode==='local')localSave();renderJobs();renderLive();renderDash()}
+
+/* ---------- Match report (resume vs job description) ---------- */
+const WEIGHTS=[['hard','Hard skills',50],['search','Searchability',20],['soft','Soft skills',10],['recruiter','Recruiter tips',10],['format','Formatting',10]];
+const CITIES=/\b(india|bengaluru|bangalore|mumbai|delhi|new delhi|noida|gurugram|gurgaon|pune|hyderabad|chennai|kolkata|ahmedabad|jaipur|kochi|lucknow|indore|bhopal|chandigarh|nagpur|coimbatore|remote)\b|\b\d{6}\b|,\s*[a-z]{2}\s+\d{5}\b/;
+const jdYears=t=>{const m=t.match(/(\d{1,2})\s*\+?\s*(?:-\s*\d+\s*)?(?:years|yrs)/i);return m?+m[1]:0};
+const jobText=j=>`${j.title}\n${j.co} · ${j.loc}\n\n${j.desc}\n\nRequired skills: ${j.req.join(', ')}\nNice to have: ${j.pref.join(', ')}\nExperience: ${j.min?j.min+'+ years':'0-1 years (freshers welcome)'}\nEducation: Bachelor's degree in a relevant field\nWe value communication, teamwork and problem solving.`;
+const cnt=(s,t)=>(t.match(SKX[s])||[]).length;
+const catScore=cs=>cs.length?cs.reduce((a,c)=>a+(c.st==='ok'?1:c.st==='warn'?.5:0),0)/cs.length:1;
+function buildReport(p,a,jd,title,src){
+  const low=jd.toLowerCase(),sk=extractSkills(low).found;
+  const row=s=>{const r=cnt(s,p.low),j=Math.max(1,cnt(s,low));return{s,r,j,has:r>0,implied:!r&&p.skills.inferred.has(s)}};
+  const hard=[...sk].filter(s=>CAT[s]!=='Soft skills').map(row).sort((x,y)=>x.has-y.has||y.j-x.j);
+  const soft=[...sk].filter(s=>CAT[s]==='Soft skills').map(row).sort((x,y)=>x.has-y.has||y.j-x.j);
+  const w=l=>l.length?l.reduce((s,x)=>s+(x.has?x.j:0),0)/l.reduce((s,x)=>s+x.j,0):1;
+  const has=k=>(p.sec[k]||[]).length>0,C=(st,t,d)=>({st,t,d});
+  // searchability
+  const core=title.toLowerCase().replace(/\(.*?\)|–.*$|-.*$/g,'').replace(/\b(junior|senior|sr|jr|trainee|intern|graduate|associate|lead|new grad)\b/g,'').replace(/\s+/g,' ').trim();
+  const cw=core.split(' ').filter(x=>x.length>2);
+  const titleHit=core&&p.low.includes(core)?'ok':cw.length&&cw.every(x=>p.low.includes(x))?'warn':'bad';
+  const needDeg=/bachelor|b\.?\s?tech|b\.?e\b|degree|graduate|master|m\.?\s?tech|mca|bca/.test(low);
+  const search=[
+   C(p.email&&p.phone?'ok':p.email||p.phone?'warn':'bad','Contact information',p.email&&p.phone?'Email and phone number found.':`Missing ${!p.email?'an email address':''}${!p.email&&!p.phone?' and ':''}${!p.phone?'a phone number':''}. Recruiters need both.`),
+   C(CITIES.test(p.low)?'ok':'warn','Location',CITIES.test(p.low)?'A city or location was found. Recruiters often filter by location.':'Add your city (e.g. “Pune, India”). Many recruiters filter candidates by location.'),
+   C(has('summary')?'ok':'warn','Summary',has('summary')?'A summary section was found.':'Add a 2–3 line summary that names the role you want and your top skills.'),
+   C(has('education')&&has('experience')?'ok':has('education')||has('experience')?'warn':'bad','Section headings',has('education')&&has('experience')?'Education and Experience headings were found.':`Use standard headings. Missing: ${[!has('education')&&'Education',!has('experience')&&'Experience (freshers can title internships this way)'].filter(Boolean).join(', ')}.`),
+   C(titleHit,'Job title match',titleHit==='ok'?`Your resume contains the job title “${core}”.`:titleHit==='warn'?`The words of “${core}” appear separately. Use the exact title in your summary or headline.`:`The job title “${core}” isn't in your resume. Recruiters search by title, so add it to your summary.`),
+   C(!needDeg?'ok':p.degree?'ok':'bad','Education match',!needDeg?'The job doesn\'t ask for a specific degree.':p.degree?`The job asks for a degree and your resume lists ${p.degree}.`:'The job asks for a degree, but none was detected. Spell it out, e.g. “B.Tech in Computer Science”.'),
+   C(p.years>0||!has('experience')?(p.years>0?'ok':'warn'):'warn','Date formatting',p.years>0?'Experience dates were read correctly (e.g. “Jun 2025 – Aug 2025”).':'No date ranges were read in your experience. Use “Mon YYYY – Mon YYYY” on each role.')];
+  // recruiter tips
+  const need=jdYears(jd),pro=(p.low.match(/\b(i|me|my)\b/g)||[]).length,weak=[...new Set(p.low.match(/responsible for|worked on|helped with|hardworking|go-getter|various|etc\./g)||[])];
+  const recruiter=[
+   C(a.impact>=5?'ok':a.impact>=2?'warn':'bad','Measurable results',`${a.impact} measurable result${a.impact===1?'':'s'} found. ${a.impact>=5?'Good: numbers make impact concrete.':'Aim for at least 5, such as “cut load time by 40%” or “used by 3,000 students”.'}`),
+   C(p.words>=300&&p.words<=900?'ok':'warn','Word count',`${p.words} words. ${p.words<300?'That\'s thin; describe your projects and results in more depth.':p.words>900?'Consider trimming to stay within one to two pages.':'A good length for one page.'}`),
+   C(a.verbs>=8?'ok':'warn','Action verbs',`${a.verbs} distinct action verbs. ${a.verbs>=8?'Bullets read as achievements.':'Start bullets with verbs such as built, designed, reduced or deployed.'}`),
+   C(!pro&&!weak.length?'ok':weak.length>1||pro>2?'bad':'warn','Words to avoid',!pro&&!weak.length?'No first-person pronouns or vague phrases.':`Remove ${[pro?'first-person words (I, me, my)':'',weak.length?'“'+weak.join('”, “')+'”':''].filter(Boolean).join(' and ')}.`),
+   C(p.linkedin||p.github?'ok':'warn','Web presence',p.linkedin||p.github?'LinkedIn or GitHub link found.':'Add your LinkedIn URL, and GitHub for technical roles.'),
+   C(!need||p.years>=need?'ok':'warn','Experience level',!need?'The job doesn\'t state a minimum experience.':p.years>=need?`The job asks for ${need}+ years; you show ${p.years}.`:`The job asks for ${need}+ years; your resume shows ${p.years||'no'} years. Highlight internships and project depth.`)];
+  // formatting
+  const junk=(p.text.match(/[^\x09\x0a\x0d\x20-\x7e -ɏ–—‘’“”••₹]/g)||[]).length/Math.max(1,p.text.length);
+  const bul=[...(p.sec.experience||[]),...(p.sec.projects||[])].filter(l=>/^[•\-*▪◦]/.test(l)).length;
+  const heads=Object.keys(p.sec).filter(k=>k!=='top').length,pages=Math.max(1,Math.round(p.words/450));
+  const format=[
+   C(/\.(pdf|docx)$/i.test(src)?'ok':'warn','File type',/\.(pdf|docx)$/i.test(src)?`${src.split('.').pop().toUpperCase()} files are read well by most ATS.`:'Pasted text can\'t be checked for layout. Upload the PDF or DOCX you\'ll actually submit.'),
+   C(junk<.01?'ok':'bad','Text readability',junk<.01?'Text extracted cleanly with no garbled characters.':'Some characters came out garbled. Avoid icons, unusual fonts and text inside images.'),
+   C(bul>=4?'ok':'warn','Bullet points',bul>=4?`${bul} bullet points in experience and projects.`:'Use bullet points under each role and project; ATS and recruiters scan them faster than paragraphs.'),
+   C(heads>=4?'ok':'warn','Standard sections',`${heads} standard section${heads===1?'':'s'} recognised${heads>=4?'.':'. Use plain headings like Education, Experience, Projects and Skills.'}`),
+   C(pages<=2?'ok':'warn','Length',`About ${pages} page${pages>1?'s':''} of content. ${pages<=2?'Fine for a fresher or early-career resume.':'Keep it to one or two pages.'}`)];
+  const sc={hard:w(hard),soft:w(soft),search:catScore(search),recruiter:catScore(recruiter),format:catScore(format)};
+  const match=Math.round(WEIGHTS.reduce((s,[k,,wt])=>s+sc[k]*wt,0));
+  const issues={hard:hard.filter(x=>!x.has).length,soft:soft.filter(x=>!x.has).length,search:search.filter(c=>c.st!=='ok').length,recruiter:recruiter.filter(c=>c.st!=='ok').length,format:format.filter(c=>c.st!=='ok').length};
+  return{title,match,sc,issues,hard,soft,search,recruiter,format}}
+
+/* ---------- State ---------- */
+let P=null,A=null,M=[],R=null,isSample=true,fileName='',CUR='';
+const W={text:'',name:'',sample:false};
+function analyse(text,fname,jd,title,sample,save){
+  CUR=text;P=parseResume(text);A=atsScore(P);M=matchJobs(P);R=buildReport(P,A,jd,title,fname);isSample=sample;fileName=fname;
+  $('#sampleNote').hidden=!sample;renderReport();renderJobs();renderGaps();
+  if(save)put({id:'a-'+Date.now(),ts:Date.now(),file:fname,name:P.name,score:A.total,match:R.match,job:title,
+    top:M.slice(0,3).map(m=>({t:m.job.title,s:m.score})),text:text.slice(0,60000),jd:jd.slice(0,20000)})}
+
+/* ---------- Rendering helpers ---------- */
+const tone=v=>v>=75?'ok':v>=50?'warn':'bad';
+const toneCol=v=>`var(--${tone(v)})`;
+function gauge(v){const r=90,cx=110,cy=110,ang=t=>Math.PI*(1-t),pt=t=>[cx+r*Math.cos(ang(t)),cy-r*Math.sin(ang(t))];
+  const arc=t=>{const[x,y]=pt(t);return`M${cx-r} ${cy} A${r} ${r} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`};const[tx,ty]=pt(.75);
+  return`<svg class="gauge" viewBox="0 0 220 132" role="img" aria-label="Match rate ${v}%"><path d="${arc(1)}" fill="none" stroke="var(--line)" stroke-width="18" stroke-linecap="round"/>
+  ${v>0?`<path d="${arc(Math.max(.01,v/100))}" fill="none" stroke="${toneCol(v)}" stroke-width="18" stroke-linecap="round"/>`:''}
+  <line x1="${tx}" y1="${ty}" x2="${cx+(r-22)*Math.cos(ang(.75))}" y2="${cy-(r-22)*Math.sin(ang(.75))}" stroke="var(--ink)" stroke-width="2.5"/>
+  <text x="${cx}" y="${cy-8}" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="46" font-weight="800" fill="var(--ink)">${v}%</text>
+  <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--mute)">match rate</text></svg>`}
+function ring(v,size=64){const r=size/2-6,c=2*Math.PI*r;
+  return`<svg class="ring" viewBox="0 0 ${size} ${size}" aria-label="${v}% fit"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${toneCol(v)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" fill="var(--ink)">${v}</text></svg>`}
+const ICON={ok:'✓',warn:'!',bad:'✕'};
+const issueTag=n=>`<span class="iss ${n?n>2?'bad':'warn':'ok'}">${n?n+' issue'+(n>1?'s':'')+' to fix':'All good'}</span>`;
+const checks=cs=>cs.map(c=>`<div class="check"><span class="ic ${c.st}" aria-label="${c.st==='ok'?'Pass':c.st==='warn'?'Warning':'Fail'}">${ICON[c.st]}</span><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div>`).join('');
+const meter=(l,v,max)=>`<div class="meter"><div><span>${esc(l)}</span><span class="num">${v}/${max}</span></div><div class="track"><i style="width:${v/max*100}%"></i></div></div>`;
+const verdict=v=>v>=75?'Strong match. You\'re ready to apply.':v>=60?'Close. Fix the issues below to pass 75%.':v>=40?'Partial match. Add the missing skills that you genuinely have.':'Low match. This role may need skills you don\'t have yet.';
+function skillTable(rows,id,kind){
+  if(!rows.length)return`<p class="muted">The job description doesn't list any ${kind} skills we recognise.</p>`;
+  const miss=rows.filter(r=>!r.has);
+  return`<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+   <label class="toggle"><input type="checkbox" data-missonly="${id}"> Show missing only</label>
+   ${miss.length?`<button class="ghost" data-copy="${esc(miss.map(r=>r.s).join(', '))}">Copy missing skills</button>`:''}</div>
+   <div class="scroll"><table id="${id}"><thead><tr><th>Skill</th><th class="num">Resume</th><th class="num">Job description</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr class="${r.has?'':'miss'}"><td>${r.has?'':'✕ '}${esc(r.s)}${r.implied?'<span class="tag" title="Your resume implies this skill but never names it. ATS only counts exact words.">implied, write it out</span>':''}</td><td class="num">${r.r}</td><td class="num">${r.j}</td></tr>`).join('')}</tbody></table></div>`}
+function renderReport(){
+  const r=R,bad=Object.values(r.issues).reduce((a,b)=>a+b,0);
+  $('#side').innerHTML=`<p class="small muted" style="margin:0 0 4px;text-align:center">${esc(fileName)} vs.</p><h3 style="text-align:center;margin-bottom:10px">${esc(r.title)}</h3>${gauge(r.match)}
+   <p class="target">Aim for 75% or higher</p><p style="text-align:center;font-weight:600;margin:10px 0 0">${verdict(r.match)}</p>
+   <nav class="cats" aria-label="Report sections">${WEIGHTS.map(([k,l])=>`<a href="#sec-${k}" data-jump="sec-${k}"><b>${l}</b>${issueTag(r.issues[k])}<div class="track"><i style="width:${Math.round(r.sc[k]*100)}%;background:${toneCol(r.sc[k]*100)}"></i></div></a>`).join('')}</nav>
+   <div style="display:grid;gap:8px;margin-top:16px"><a class="btn" href="#scan">Upload and rescan</a><a class="btn ghost" href="#matches">See other job matches</a></div>`;
+  const hm=r.hard.filter(x=>x.has).length,sm=r.soft.filter(x=>x.has).length;
+  $('#main').innerHTML=`
+  <div class="sec"><div class="sechead"><h2 style="font-size:clamp(22px,2.6vw,28px)">Match report</h2><span class="muted small">${bad} item${bad===1?'':'s'} to improve</span></div>
+   <p class="muted" style="margin:6px 0 0">You match <b style="color:var(--ink)">${hm} of ${r.hard.length}</b> hard skills and <b style="color:var(--ink)">${sm} of ${r.soft.length}</b> soft skills in this job description. ${r.hard.filter(x=>!x.has).slice(0,3).map(x=>x.s).join(', ')?'Start with '+esc(r.hard.filter(x=>!x.has).slice(0,3).map(x=>x.s).join(', '))+', if you have them.':''}</p></div>
+  <div class="sec" id="sec-hard"><div class="sechead"><h3>Hard skills</h3>${issueTag(r.issues.hard)}</div>
+   <p class="muted">Tools and technologies named in the job post. These carry the most weight, and ATS matches them word for word.</p>${skillTable(r.hard,'tHard','hard')}</div>
+  <div class="sec" id="sec-search"><div class="sechead"><h3>Searchability</h3>${issueTag(r.issues.search)}</div><p class="muted">Whether recruiters can find and filter your resume.</p>${checks(r.search)}</div>
+  <div class="sec" id="sec-soft"><div class="sechead"><h3>Soft skills</h3>${issueTag(r.issues.soft)}</div><p class="muted">Interpersonal skills the job asks for. Back each one with an example in a bullet.</p>${skillTable(r.soft,'tSoft','soft')}</div>
+  <div class="sec" id="sec-recruiter"><div class="sechead"><h3>Recruiter tips</h3>${issueTag(r.issues.recruiter)}</div><p class="muted">What a human reader notices in the first 10 seconds.</p>${checks(r.recruiter)}</div>
+  <div class="sec" id="sec-format"><div class="sechead"><h3>Formatting</h3>${issueTag(r.issues.format)}</div><p class="muted">Layout and file choices that affect how well an ATS can read you.</p>${checks(r.format)}</div>
+  <div class="sec" id="sec-parsed"><div class="sechead"><h3>What the parser read from your resume</h3><span class="iss ${tone(A.total)}">Resume health ${A.total}/100</span></div>
+   <div class="two" style="margin-top:12px"><dl><dt>Name</dt><dd>${esc(P.name||'Not found')}</dd><dt>Email</dt><dd>${esc(P.email||'Not found')}</dd><dt>Phone</dt><dd>${esc(P.phone||'Not found')}</dd>
+   <dt>Profiles</dt><dd>${esc([P.linkedin,P.github].filter(Boolean).join(' · ')||'None')}</dd><dt>Degree</dt><dd>${esc([P.degree,P.grade].filter(Boolean).join(', ')||'Not found')}</dd>
+   <dt>Graduation</dt><dd>${esc(P.gradYear||'Not found')}</dd><dt>Experience</dt><dd>${P.years?P.years+' years':'Fresher'}${P.internships?' · '+P.internships+' internship'+(P.internships>1?'s':''):''}</dd></dl>
+   <div>${A.parts.map(x=>meter(x.l,x.v,x.max)).join('')}</div></div>
+   <h3 style="margin:18px 0 8px;font-size:16px">${P.skills.found.size} skills found, ${P.skills.inferred.size} inferred</h3>
+   <div class="chips">${[...P.skills.all].sort().map(s=>`<span class="chip${P.skills.inferred.has(s)?' inf':''}">${esc(s)}</span>`).join('')}</div></div>`}
+function jobCard(m){const j=m.job,sv=isSaved(j.id);
+  return`<article class="job"><div class="jtop"><div><h3>${esc(j.title)}</h3><div class="meta">${esc(j.co)} · ${esc(j.loc)} · ${j.min?j.min+'+ yrs':'Entry level'}</div></div>${ring(m.score)}</div>
+   <div class="chips">${m.hit.slice(0,6).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}${m.miss.map(s=>`<span class="chip miss" title="Required, missing">${esc(s)}</span>`).join('')}</div>
+   <p class="small muted" style="margin:0">${esc(j.desc)}</p>
+   <div class="jact"><button data-scanjob="${j.id}">Scan against this job</button><button class="ghost" data-save="${j.id}" aria-pressed="${sv}">${sv?'Saved':'Save'}</button></div></article>`}
+function renderJobs(){if(!P)return;
+  const q=$('#q').value.trim().toLowerCase(),loc=$('#loc').value,en=$('#entry').checked;
+  const list=M.filter(m=>(!q||(m.job.title+' '+m.job.co).toLowerCase().includes(q))&&(!loc||m.job.loc===loc)&&(!en||m.job.min===0));
+  $('#matchIntro').textContent=`${JOBS.length} openings ranked against ${isSample?'the sample resume':P.name||'your resume'}. Red chips are required skills you're missing.`;
+  $('#jobList').innerHTML=list.length?list.map(jobCard).join(''):'<div class="empty">No jobs match these filters.</div>'}
+function renderGaps(){
+  const g=skillGaps(P,M),max=Math.max(1,...g.map(x=>x.gain));
+  $('#gapIntro').textContent=`Based on your top matches: ${M.slice(0,6).map(m=>m.job.title).join(', ')}.`;
+  $('#gapList').innerHTML=g.length?g.map(x=>`<div class="gap"><div><b>${esc(x.s)}</b><div class="small muted">${x.req?'Required in '+x.req+' of top 6':'Nice to have'} · in ${x.any} listing${x.any>1?'s':''}</div></div><div class="track"><i style="width:${x.gain/max*100}%"></i></div><div class="num"><b>+${x.gain}</b> pts</div></div>`).join(''):'<div class="empty">No gaps in your top matches.</div>';
+  const plan=g.slice(0,5);
+  $('#plan').innerHTML=plan.length?`<ol style="padding-left:20px;margin:10px 0 0">${plan.map((x,i)=>`<li style="margin:14px 0"><b>Weeks ${i*2+1}–${i*2+2}: ${esc(x.s)}</b><br><span class="small muted">${esc(CAT[x.s])} · </span><a class="small" href="${learnUrl(x.s)}" target="_blank" rel="noopener">Start learning</a><div class="small">Then build a small project that uses ${esc(x.s)} and add it to your resume.</div></li>`).join('')}</ol>`:'<p class="muted">Nothing to add.</p>'}
+function renderAcct(){
+  const m=store.mode,nm=m==='server'?store.user&&store.user.name:m==='cloud'?store.uname:store.guest;
+  $('#acct').innerHTML=m==='server'?`Logged in as <b>${esc(store.user.name)}</b> (${esc(store.user.email)}). Your scans and saved jobs are stored in your ResumeLens account. <button class="link" data-logout="1">Log out</button>`
+    :m==='cloud'?`Signed in${store.uname?' as <b>'+esc(store.uname)+'</b>':''} with your Claude account. Scan history and saved jobs sync across your devices and are private to you.`
+    :SERVER?'Guest mode: scans are kept in this browser only. <button class="link" data-login="login">Log in</button> or <button class="link" data-login="signup">create an account</button> to save them to your account.'
+    :'Guest mode: history is kept in this browser only. Open this page while signed in to Claude to sync it to your account.';
+  $('#guestBox').hidden=m!=='local';$('#gname').value=store.guest;
+  $('#who').textContent=nm||(m==='local'?'Guest':'Signed in');
+  $('#authBtn').hidden=!SERVER;$('#authBtn').textContent=m==='server'?'Log out':'Log in';
+  $('#dashTitle').textContent=nm?nm.split(' ')[0]+'’s dashboard':'Your dashboard'}
+function renderDash(){
+  const it=store.items,mr=it.filter(i=>i.match!=null),best=mr.length?Math.max(...mr.map(i=>i.match)):null,last=it[0];
+  $('#stats').innerHTML=[['Scans',it.length],['Best match rate',best!=null?best+'%':'–'],['Latest resume health',last?last.score+'/100':'–'],['Saved jobs',store.saved.length]].map(([l,v])=>`<div class="stat"><span class="small muted">${l}</span><b>${v}</b></div>`).join('');
+  $('#hist').innerHTML=it.length?`<table class="stack"><thead><tr><th>Date</th><th>Resume</th><th>Job</th><th class="num">Match</th><th class="num">Health</th><th></th></tr></thead><tbody>${it.map(i=>`<tr><td style="white-space:nowrap">${new Date(i.ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</td><td>${esc(i.file)}</td><td>${esc(i.job||'')}</td><td class="num">${i.match!=null?esc(i.match)+'%':''}</td><td class="num">${esc(i.score)}</td><td style="white-space:nowrap"><button class="link" data-open="${esc(i.id)}">Open report</button><button class="link" data-del="${esc(i.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`
+    :'<div class="empty">No scans yet. Scan a resume and it will appear here.</div>';
+  const sv=store.saved;
+  $('#savedList').innerHTML=sv.length?sv.map(j=>{const m=M.find(x=>x.job.id===j.id),sc=m?m.score:j.match,u=safeUrl(j.url);return`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(j.title)}</b><div class="small muted">${esc([j.company,j.location,j.source].filter(Boolean).join(' · '))}</div></div><div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end">${sc!=null?`<span class="num" style="font-weight:800;color:${toneCol(sc)}">${esc(sc)}%</span>`:''}${u?`<a class="link" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">Apply</a>`:''}${JOBS.some(x=>x.id===j.id)?`<button class="link" data-scanjob="${esc(j.id)}">Scan</button>`:''}<button class="link" data-save="${esc(j.id)}">Remove</button></div></div>`}).join('')
+    :'<div class="empty">Save jobs from Job matches or Live jobs.</div>';
+  drawTrend()}
+const trendSvg=$('#trendSvg');
+function drawTrend(){
+  const pts=[...store.items].filter(i=>i.match!=null).reverse(),W2=trendSvg.clientWidth,H=trendSvg.clientHeight;if(!W2)return;
+  if(pts.length<2){trendSvg.innerHTML=`<text x="${W2/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Run at least two scans to see a trend</text>`;return}
+  const L=34,Rr=14,T=14,B=28,x=i=>L+(W2-L-Rr)*i/(pts.length-1),y=v=>T+(H-T-B)*(1-v/100);
+  const grid=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W2-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===75?'stroke-dasharray="4 4" stroke-width="1.5"':''}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`).join('');
+  const d=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.match).toFixed(1)).join(' ');
+  const lab=W2<520?[0,pts.length-1]:pts.map((_,i)=>i);
+  trendSvg.innerHTML=grid+`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`+pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.match)}" r="4.5" fill="var(--blue)"><title>${esc(p.job)}: ${esc(p.match)}%</title></circle>`).join('')+
+    lab.map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" font-size="11" fill="var(--mute)">${new Date(pts[i].ts).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</text>`).join('')}
+const trendRO=new ResizeObserver(drawTrend);trendRO.observe(trendSvg);
+
+/* ---------- Scanner widget ---------- */
+function renderRes(){
+  $('#resState').innerHTML=W.text?`<div class="loaded">✓ <span>${esc(W.name)}${W.sample?' (sample)':''} · ${(W.text.match(/\S+/g)||[]).length} words</span><button class="link" id="resClear">Change</button></div>`:'';
+  $('#drop').hidden=!!W.text}
+function pickJob(id){const j=JOBS.find(x=>x.id===id);if(j){$('#jd').value=jobText(j);$('#pick').value=id}}
+function setStatus(h){$('#status').innerHTML=h}
+async function readFile(f){
+  if(SERVER&&/\.(pdf|docx)$/i.test(f.name)){try{const fd=new FormData();fd.append('file',f);return(await api('/api/upload',{method:'POST',body:fd})).text}catch(e){if(e.status&&e.status<500&&e.status!==404)throw e}}
+  return extractText(f)}
+async function handleFile(f){if(!f)return;
+  if(f.size>5e6){setStatus('That file is over 5 MB.');return}
+  setStatus('<span class="spin"></span> Reading '+esc(f.name)+'…');
+  try{const t=await readFile(f);if(t.replace(/\s/g,'').length<80){setStatus('Very little text was found. If this is a scanned PDF, export a text PDF or paste the text instead.');return}
+    Object.assign(W,{text:t,name:f.name,sample:false});renderRes();setStatus('Resume loaded. Add a job description and press Scan.')}
+  catch(e){setStatus('Could not read that file: '+esc(e.message))}}
+function doScan(){
+  const jd=$('#jd').value.trim();
+  if(!W.text){setStatus('Upload or paste your resume first.');return}
+  if(jd.length<60){setStatus('Paste a job description (a few sentences at least), or pick a sample job.');$('#jd').focus();return}
+  const pj=JOBS.find(j=>j.id===$('#pick').value);
+  const title=pj&&$('#jd').value===jobText(pj)?pj.title:(jd.split('\n').map(s=>s.trim()).find(s=>s.length>3&&s.length<70)||'Pasted job');
+  analyse(W.text,W.name,jd,title,W.sample,!W.sample);setStatus(W.sample?'':'Saved to your dashboard.');location.hash='report'}
+
+/* ---------- Landing content ---------- */
+function renderLanding(){
+  const demoRows=[['Python',3,2,1],['Flask',2,1,1],['PostgreSQL',0,1,0],['Docker',2,1,1]];
+  const F=[['A match rate for every job you apply to','Your resume is compared with the job description and scored across hard skills, soft skills, searchability, recruiter tips and formatting, rolled into one match rate.',
+     `<div style="max-width:260px;margin:0 auto">${gauge(72)}</div><div class="cats" style="margin-top:8px">${[['Hard skills',1],['Searchability',2],['Formatting',0]].map(([l,n])=>`<a tabindex="-1"><b>${l}</b>${issueTag(n)}</a>`).join('')}</div>`],
+    ['Find the exact keywords you\'re missing','See every skill in the job post, how often it appears, and whether your resume names it. Copy the missing ones in one click.',
+     `<table><thead><tr><th>Skill</th><th class="num">Resume</th><th class="num">Job</th></tr></thead><tbody>${demoRows.map(([s,r,j,h])=>`<tr class="${h?'':'miss'}"><td>${h?'':'✕ '}${s}</td><td class="num">${r}</td><td class="num">${j}</td></tr>`).join('')}</tbody></table>`],
+    ['Fix what recruiters notice first','Checks for contact details, job title, measurable results, action verbs and words to avoid, each with a plain-language fix.',
+     checks([{st:'ok',t:'Measurable results',d:'6 found. Numbers make impact concrete.'},{st:'warn',t:'Job title match',d:'Add the exact title to your summary.'},{st:'bad',t:'Words to avoid',d:'Remove “responsible for”.'}])],
+    ['Rank jobs and plan what to learn','All sample openings are ranked by fit, and the skill-gap planner shows which new skill would raise your matches most.',
+     `<div class="gap" style="border:0"><div><b>Docker</b><div class="small muted">Required in 2 of top 6</div></div><div class="track"><i style="width:90%"></i></div><div class="num"><b>+6.1</b> pts</div></div><div class="gap" style="border:0"><div><b>PostgreSQL</b><div class="small muted">Nice to have</div></div><div class="track"><i style="width:45%"></i></div><div class="num"><b>+3.0</b> pts</div></div>`]];
+  $('#feats').innerHTML=F.map(([h,p,shot],i)=>`<div class="feat"><div><h3 style="font-size:clamp(21px,2.4vw,26px)">${h}</h3><p>${p}</p><a class="btn ghost" href="${['#scan','#report','#report','#matches'][i]}" ${i===0?'data-top':''}>${['Scan your resume','See a sample report','See a sample report','Browse job matches'][i]}</a></div><div class="shot">${shot}</div></div>`).join('');
+  $('#weights').innerHTML=WEIGHTS.map(([,l,w])=>`<div><b>${w}%</b>${l}</div>`).join('');
+  $('#atsRules').innerHTML=RULES.map(([,l,m,r])=>`<tr><td>${l}</td><td class="num">${m}</td><td>${r}</td></tr>`).join('');
+  $('#pick').innerHTML='<option value="">Choose a sample job…</option>'+JOBS.map(j=>`<option value="${j.id}">${esc(j.title)} · ${esc(j.co)}</option>`).join('');
+  $('#loc').innerHTML='<option value="">All locations</option>'+[...new Set(JOBS.map(j=>j.loc))].sort().map(l=>`<option>${esc(l)}</option>`).join('')}
+
+
+/* ---------- Live job search (Flask backend) ---------- */
+const LIVE={jobs:[],sources:[],links:[],by:{},q:'',loading:false,searched:false};
+const PLAT=[['linkedin','LinkedIn'],['internshala','Internshala'],['unstop','Unstop'],['wellfound','Wellfound'],['naukri','Naukri'],['indeed','Indeed'],['remote','Remote boards'],['other','Other boards']];
+const PLATNAME=Object.fromEntries(PLAT);
+const slug=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function platformLinks(q,loc,kind){q=q.trim()||'software developer';loc=loc.trim()||'India';const i=kind==='internship',e=encodeURIComponent;
+  return[{name:'LinkedIn',url:`https://www.linkedin.com/jobs/search/?keywords=${e(q)}&location=${e(loc)}${i?'&f_E=1':''}`},
+   {name:'Internshala',url:`https://internshala.com/${kind==='job'?'jobs':'internships'}/${slug(q)}-${kind==='job'?'jobs':'internship'}`},
+   {name:'Unstop',url:`https://unstop.com/${i?'internships':'jobs'}?searchTerm=${e(q)}`},
+   {name:'Wellfound',url:`https://wellfound.com/role/${slug(q)}`},
+   {name:'Naukri',url:`https://www.naukri.com/${slug(q)}-jobs`},
+   {name:'Fiverr',url:`https://www.fiverr.com/search/gigs?query=${e(q)}`,note:'Freelance gigs, not job listings: see how freelancers sell this skill.'}]}
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function ago(iso){const t=Date.parse(iso);if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'1 day ago':d<30?d+' days ago':Math.floor(d/30)+' mo ago'}
+function suggestQuery(){if(!M.length)return'software developer';return M[0].job.title.replace(/\(.*?\)|–.*$/g,'').replace(/\b(junior|senior|trainee|graduate|new grad)\b/gi,'').replace(/\s+/g,' ').trim()}
+function liveCard(j){const u=safeUrl(j.url),sv=isSaved(j.id);
+  const meta=[j.company,j.location,j.employment_type,ago(j.posted_at)].filter(Boolean).map(esc).join(' · ');
+  return`<article class="job"><div class="jtop"><div><span class="src src-${esc(j.platform)}">${esc(j.source)}</span>${j.via&&j.via!==j.source?`<span class="small muted"> via ${esc(j.via)}</span>`:''}
+   <h3 style="margin-top:6px">${esc(j.title)}</h3><div class="meta">${meta}${j.salary?` · <b style="color:var(--ink)">${esc(j.salary)}</b>`:''}</div></div>${j.match!=null?ring(j.match):''}</div>
+   ${(j.matched||[]).length||(j.missing||[]).length?`<div class="chips">${(j.matched||[]).slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}${(j.missing||[]).slice(0,4).map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}</div>`:''}
+   <p class="small muted clamp" style="margin:0">${esc((j.description||'').slice(0,260))}</p>
+   <div class="jact">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Apply on ${esc(j.source)}</a>`:''}<button class="ghost" data-livescan="${esc(j.id)}">Scan against this job</button><button class="ghost" data-save="${esc(j.id)}" aria-pressed="${sv}">${sv?'Saved':'Save'}</button></div></article>`}
+function renderLive(){
+  const q=$('#lq').value,loc=$('#lloc').value,kind=$('#lkind').value;
+  $('#liveLinks').innerHTML=platformLinks(q,loc,kind).map(l=>`<a class="plink" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${l.name}</b><span>${l.note||'Open search'}</span></a>`).join('');
+  $('#liveOff').hidden=SERVER;
+  const src=LIVE.sources;
+  $('#liveSrc').innerHTML=!SERVER?'<p class="small muted">Start the Flask server to search sources.</p>':src.length?src.map(s=>`<div class="srow"><span class="ic ${s.ok||s.configured?'ok':s.error==='not configured'?'warn':'bad'}">${s.ok||s.configured?'✓':s.error==='not configured'?'!':'✕'}</span><div><b>${esc(s.name)}</b><div class="small muted">${s.ok?s.count+' results':s.configured?'Ready':esc(s.error||'')}${s.setup&&!(s.ok||s.configured)?' · '+esc(s.setup):''}</div></div></div>`).join(''):'<p class="small muted">Loading…</p>';
+  const st=$('#liveStatus');
+  if(LIVE.loading){st.innerHTML='<span class="spin"></span> Searching all sources…';$('#liveList').innerHTML='';return}
+  if(!LIVE.searched){st.textContent='';$('#liveList').innerHTML=SERVER?'<div class="empty">Search to see live listings ranked against your resume.</div>':'';return}
+  const sort=$('#lsort').value,list=[...LIVE.jobs].sort((a,b)=>sort==='new'?(Date.parse(b.posted_at)||0)-(Date.parse(a.posted_at)||0):(b.match??-1)-(a.match??-1));
+  const by=Object.entries(LIVE.by).map(([k,n])=>`${PLATNAME[k]||k} ${n}`).join(' · ');
+  st.innerHTML=`<b>${list.length}</b> listing${list.length===1?'':'s'} for “${esc(LIVE.q)}”${by?' · '+esc(by):''}${CUR?'. Ranked by match with your resume.':''}`;
+  $('#liveList').innerHTML=list.length?list.map(liveCard).join(''):`<div class="empty">No listings found. Try a broader role (e.g. “developer”), more platforms, or the direct links.</div>`}
+async function liveSearch(e){e&&e.preventDefault();
+  const q=$('#lq').value.trim();if(!q){$('#lq').focus();return}
+  if(!SERVER){renderLive();$('#liveOff').scrollIntoView({block:'center'});return}
+  const platforms=[...document.querySelectorAll('#lplat input:checked')].map(i=>i.value);
+  if(!platforms.length){$('#liveStatus').textContent='Pick at least one platform.';return}
+  Object.assign(LIVE,{loading:true,q});renderLive();
+  try{const d=await api('/api/jobs/search',{method:'POST',body:{q,location:$('#lloc').value,kind:$('#lkind').value,platforms,remote:$('#lremote').checked,resume_text:CUR}});
+    Object.assign(LIVE,{jobs:d.jobs||[],sources:d.sources||[],by:d.by_platform||{},searched:true})}
+  catch(err){LIVE.searched=true;LIVE.jobs=[];$('#liveStatus').textContent='Search failed: '+err.message}
+  LIVE.loading=false;renderLive()}
+async function loadSources(){if(!SERVER)return;try{const d=await api('/api/jobs/sources');LIVE.sources=d.sources||[]}catch(e){}renderLive()}
+
+/* ---------- Accounts (Flask backend) ---------- */
+let authMode='login';
+function openAuth(mode){authMode=mode||'login';$('#authModal').hidden=false;setAuthMode();setTimeout(()=>$('#aemail').focus(),30)}
+function setAuthMode(){const s=authMode==='signup';$('#authTitle').textContent=s?'Create your account':'Log in to ResumeLens';
+  $('#anameRow').hidden=!s;$('#aSubmit').textContent=s?'Create account':'Log in';$('#aSwitch').textContent=s?'Have an account? Log in':'New here? Create an account';
+  $('#apw').autocomplete=s?'new-password':'current-password';$('#aErr').textContent=''}
+async function submitAuth(e){e.preventDefault();const s=authMode==='signup';
+  const body={email:$('#aemail').value,password:$('#apw').value};if(s)body.name=$('#aname').value;
+  $('#aSubmit').disabled=true;$('#aErr').textContent='';
+  try{const d=await api('/api/auth/'+(s?'register':'login'),{method:'POST',body});store.user=d.user;
+    const local=store.items.slice();await serverLoad();
+    for(const it of local.filter(i=>!store.items.some(x=>x.id===i.id)).slice(0,30)){try{await api('/api/history',{method:'POST',body:it});store.items.push(it)}catch(err){}}
+    store.items.sort((a,b)=>b.ts-a.ts);$('#authModal').hidden=true;$('#apw').value='';renderAcct();renderDash();renderJobs();renderLive()}
+  catch(err){$('#aErr').textContent=err.message}
+  $('#aSubmit').disabled=false}
+async function logout(){try{await api('/api/auth/logout',{method:'POST'})}catch(e){}
+  store.user=null;store.mode='local';try{const o=JSON.parse(localStorage.getItem(LKEY)||'{}');store.items=o.items||[];store.saved=normSaved(o.saved)}catch(e){store.items=[];store.saved=[]}
+  renderAcct();renderDash();renderJobs();renderLive()}
+
+/* ---------- Routing + events ---------- */
+const VIEWS=['scan','report','matches','live','gaps','dashboard','how'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'scan';
+  VIEWS.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));
+  document.querySelectorAll('nav.scroll a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='dashboard')drawTrend()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const drop=$('#drop'),fi=$('#file');
+drop.addEventListener('click',()=>fi.click());drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+fi.addEventListener('change',()=>{handleFile(fi.files[0]);fi.value=''});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+$('#pasteUse').addEventListener('click',()=>{const t=$('#paste').value;if(t.trim().length<80){setStatus('Paste the full resume text (at least a few lines).');return}Object.assign(W,{text:t,name:'Pasted text',sample:false});renderRes();setStatus('Resume text loaded.')});
+$('#sampleBtn').addEventListener('click',()=>{Object.assign(W,{text:SAMPLE,name:'Aarav_Mehta_Resume.pdf',sample:true});renderRes();if(!$('#jd').value.trim())pickJob('j1');setStatus('Sample resume loaded. Press Scan.')});
+$('#pick').addEventListener('change',e=>{if(e.target.value)pickJob(e.target.value)});
+$('#scanBtn').addEventListener('click',doScan);
+['q','loc','entry'].forEach(id=>$('#'+id).addEventListener('input',renderJobs));
+$('#gname').addEventListener('change',e=>{store.guest=e.target.value.trim().slice(0,60);localSave();renderAcct()});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.missonly;if(id){const t=$('#'+id);t.querySelectorAll('tbody tr:not(.miss)').forEach(r=>r.hidden=e.target.checked)}});
+document.addEventListener('click',async e=>{
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='resClear'){W.text='';renderRes();return}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(err){b.textContent='Copy blocked; select the table instead'}return}
+  if(b.dataset.livescan){const j=LIVE.jobs.find(x=>x.id===b.dataset.livescan);if(j){const jd=`${j.title}\n${j.company} · ${j.location}\n\n${j.description||''}`;$('#pick').value='';$('#jd').value=jd;analyse(CUR,fileName,jd,j.title,isSample,!isSample);location.hash='report'}return}
+  if(b.dataset.login){openAuth(b.dataset.login);return}
+  if(b.dataset.logout){logout();return}
+  if(b.dataset.save){toggleSave(b.dataset.save);return}
+  if(b.dataset.del){del(b.dataset.del);return}
+  if(b.dataset.scanjob){const jb=JOBS.find(x=>x.id===b.dataset.scanjob);analyse(CUR,fileName,jobText(jb),jb.title,isSample,!isSample);pickJob(jb.id);location.hash='report';return}
+  if(b.dataset.open){const i=store.items.find(x=>x.id===b.dataset.open);if(i&&i.text){Object.assign(W,{text:i.text,name:i.file,sample:false});renderRes();const jd=i.jd||jobText(JOBS[0]);$('#jd').value=jd;analyse(i.text,i.file,jd,i.job||JOBS[0].title,false,false);location.hash='report'}}});
+
+const SAMPLE=`AARAV MEHTA
+Bengaluru, India | aarav.mehta@example.com | +91 98765 43210
+linkedin.com/in/aaravmehta | github.com/aaravm
+
+SUMMARY
+Final-year Computer Science student who builds data-driven web apps with Python, Flask and React, with a focus on machine learning. Enjoys turning messy datasets into tools people use daily, and has shipped two internship projects to production.
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Northfield Institute of Technology, 2022 – 2026
+CGPA: 8.4/10
+
+EXPERIENCE
+Software Engineering Intern, Finlytics Pvt Ltd, Jun 2025 – Aug 2025
+• Built REST APIs in Flask serving 12,000+ daily requests for a loan-eligibility dashboard
+• Reduced report generation time by 40% by rewriting Pandas pipelines with vectorised NumPy operations
+• Wrote PyTest suites, raising test coverage from 52% to 81%
+Web Development Intern, CampusKart, Dec 2024 – Feb 2025
+• Developed React components and Redux state for a marketplace used by 3,000 students
+• Integrated MongoDB and Node.js endpoints for product search and filters
+
+PROJECTS
+Resume Screener (Python, scikit-learn, NLP)
+• Trained a TF-IDF and logistic regression classifier on 2,400 resumes with 88% accuracy
+• Deployed with Flask and Docker on AWS EC2
+Traffic Sign Recognition (TensorFlow, Keras, OpenCV)
+• Implemented a CNN reaching 95% test accuracy across 43 classes
+• Optimized inference to 30 ms per image on a laptop CPU by pruning and quantising the model
+AI Study Buddy (React, Node.js, MongoDB)
+• Designed a flashcard app that schedules reviews with spaced repetition, used by 150 classmates
+• Collaborated with 3 teammates using Git branches, code reviews and weekly sprints
+
+SKILLS
+Languages: Python, Java, JavaScript, SQL, C/C++
+Web: HTML, CSS, React, Flask, Node.js, Bootstrap
+Data & ML: Pandas, NumPy, scikit-learn, TensorFlow, Matplotlib
+Tools: Git, GitHub, Docker, Linux, Postman, MySQL
+Core: Data Structures, Algorithms, OOP, DBMS
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner, 2025
+
+ACHIEVEMENTS
+Finalist, national-level hackathon, 2024; led a team of 4`;
+Object.assign(W,{text:SAMPLE,name:'Aarav_Mehta_Resume.pdf',sample:true});
+renderLanding();renderRes();pickJob('j1');
+analyse(SAMPLE,'Aarav_Mehta_Resume.pdf',jobText(JOBS[0]),JOBS[0].title,true,false);
+$('#lq').value=suggestQuery();
+$('#liveForm').addEventListener('submit',liveSearch);
+['lq','lloc','lkind'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(!LIVE.loading)renderLive()}));
+$('#lsort').addEventListener('change',renderLive);
+$('#authBtn').addEventListener('click',()=>store.mode==='server'?logout():openAuth('login'));
+$('#authForm').addEventListener('submit',submitAuth);
+$('#aSwitch').addEventListener('click',()=>{authMode=authMode==='login'?'signup':'login';setAuthMode()});
+$('#aClose').addEventListener('click',()=>{$('#authModal').hidden=true});
+$('#authModal').addEventListener('click',e=>{if(e.target.id==='authModal')$('#authModal').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#authModal').hidden=true});
+renderAcct();renderDash();route();renderLive();
+(async()=>{SERVER=await checkServer();
+  if(SERVER){try{const d=await api('/api/auth/me');if(d.user){store.user=d.user;await serverLoad()}}catch(e){}
+    renderAcct();renderDash();renderJobs();renderLive();loadSources()}
+  else cloudInit()})();
+window.ResumeLens={parseResume,atsScore,matchJobs,skillGaps,extractSkills,buildReport};
+}
+</script>
+</body>
+</html>

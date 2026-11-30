@@ -1,0 +1,420 @@
+[
+ {
+  "id": "j1",
+  "title": "Junior Python Developer",
+  "company": "Nimbus Fintech",
+  "location": "Bengaluru",
+  "min_years": 0,
+  "required": [
+   "Python",
+   "Flask",
+   "SQL",
+   "REST APIs",
+   "Git"
+  ],
+  "preferred": [
+   "Docker",
+   "PostgreSQL",
+   "PyTest",
+   "AWS"
+  ],
+  "description": "Build and maintain Python microservices and REST APIs for lending products, write tests, and work with SQL databases."
+ },
+ {
+  "id": "j2",
+  "title": "Machine Learning Engineer (Graduate)",
+  "company": "Aster Analytics",
+  "location": "Hyderabad",
+  "min_years": 0,
+  "required": [
+   "Python",
+   "Machine Learning",
+   "scikit-learn",
+   "Pandas",
+   "NumPy"
+  ],
+  "preferred": [
+   "TensorFlow",
+   "PyTorch",
+   "Docker",
+   "SQL",
+   "Statistics"
+  ],
+  "description": "Train, evaluate and deploy machine learning models on customer data; feature engineering, model evaluation and experiment tracking."
+ },
+ {
+  "id": "j3",
+  "title": "Data Analyst",
+  "company": "Brightcart Retail",
+  "location": "Pune",
+  "min_years": 0,
+  "required": [
+   "SQL",
+   "Excel",
+   "Power BI",
+   "Data Analysis",
+   "Statistics"
+  ],
+  "preferred": [
+   "Python",
+   "Pandas",
+   "Tableau",
+   "Communication"
+  ],
+  "description": "Analyse sales and customer data, build dashboards and reports, and present insights to category managers."
+ },
+ {
+  "id": "j4",
+  "title": "Frontend Developer",
+  "company": "Pixelloom Studio",
+  "location": "Remote",
+  "min_years": 0,
+  "required": [
+   "JavaScript",
+   "React",
+   "HTML",
+   "CSS",
+   "Git"
+  ],
+  "preferred": [
+   "TypeScript",
+   "Redux",
+   "Tailwind CSS",
+   "Figma",
+   "Jest"
+  ],
+  "description": "Build responsive, accessible web interfaces in React from Figma designs and ship features with the product team."
+ },
+ {
+  "id": "j5",
+  "title": "Full Stack Developer (MERN)",
+  "company": "Quickserve Labs",
+  "location": "Gurugram",
+  "min_years": 1,
+  "required": [
+   "MongoDB",
+   "Express.js",
+   "React",
+   "Node.js",
+   "JavaScript"
+  ],
+  "preferred": [
+   "TypeScript",
+   "Docker",
+   "AWS",
+   "REST APIs",
+   "Redux"
+  ],
+  "description": "Own features end to end across a MERN stack: APIs, database schemas and React front end for a food-delivery platform."
+ },
+ {
+  "id": "j6",
+  "title": "Backend Engineer – Java",
+  "company": "Ledgerline",
+  "location": "Chennai",
+  "min_years": 1,
+  "required": [
+   "Java",
+   "Spring Boot",
+   "SQL",
+   "REST APIs",
+   "Git"
+  ],
+  "preferred": [
+   "Microservices",
+   "Docker",
+   "Kubernetes",
+   "Kafka",
+   "PostgreSQL"
+  ],
+  "description": "Design Spring Boot microservices for payments, write efficient SQL and build reliable REST APIs."
+ },
+ {
+  "id": "j7",
+  "title": "DevOps Engineer",
+  "company": "Cloudharbor",
+  "location": "Bengaluru",
+  "min_years": 2,
+  "required": [
+   "Linux",
+   "Docker",
+   "Kubernetes",
+   "AWS",
+   "CI/CD"
+  ],
+  "preferred": [
+   "Terraform",
+   "Jenkins",
+   "Bash",
+   "Python",
+   "Git"
+  ],
+  "description": "Automate deployments, manage Kubernetes clusters on AWS, and build CI/CD pipelines and monitoring."
+ },
+ {
+  "id": "j8",
+  "title": "NLP Engineer",
+  "company": "Lexi AI",
+  "location": "Bengaluru",
+  "min_years": 1,
+  "required": [
+   "Python",
+   "NLP",
+   "Deep Learning",
+   "PyTorch"
+  ],
+  "preferred": [
+   "Hugging Face",
+   "LLMs",
+   "TensorFlow",
+   "Docker",
+   "SQL"
+  ],
+  "description": "Build text classification, entity extraction and search models; fine-tune transformer language models."
+ },
+ {
+  "id": "j9",
+  "title": "Computer Vision Intern",
+  "company": "Optiq Robotics",
+  "location": "Pune",
+  "min_years": 0,
+  "required": [
+   "Python",
+   "OpenCV",
+   "Computer Vision",
+   "Deep Learning"
+  ],
+  "preferred": [
+   "TensorFlow",
+   "PyTorch",
+   "NumPy",
+   "Linux",
+   "C++"
+  ],
+  "description": "Develop image processing and object detection pipelines for warehouse robots using deep learning."
+ },
+ {
+  "id": "j10",
+  "title": "Android Developer",
+  "company": "Tapnest",
+  "location": "Hyderabad",
+  "min_years": 0,
+  "required": [
+   "Kotlin",
+   "Android",
+   "Java",
+   "Git"
+  ],
+  "preferred": [
+   "Firebase",
+   "REST APIs",
+   "SQLite",
+   "Figma"
+  ],
+  "description": "Build native Android apps in Kotlin, integrate REST APIs and Firebase, and publish to the Play Store."
+ },
+ {
+  "id": "j11",
+  "title": "Flutter Developer",
+  "company": "Swiftnest Apps",
+  "location": "Remote",
+  "min_years": 0,
+  "required": [
+   "Flutter",
+   "Dart",
+   "Firebase",
+   "Git"
+  ],
+  "preferred": [
+   "REST APIs",
+   "Android",
+   "iOS",
+   "Figma"
+  ],
+  "description": "Create cross-platform mobile apps with Flutter and Dart backed by Firebase."
+ },
+ {
+  "id": "j12",
+  "title": "QA Automation Engineer",
+  "company": "Assurely Systems",
+  "location": "Noida",
+  "min_years": 0,
+  "required": [
+   "Selenium",
+   "Java",
+   "Manual Testing",
+   "SQL"
+  ],
+  "preferred": [
+   "Postman",
+   "Jenkins",
+   "JUnit",
+   "Agile",
+   "Jira"
+  ],
+  "description": "Write manual and automated test cases with Selenium, run regression suites and report defects in Jira."
+ },
+ {
+  "id": "j13",
+  "title": "Data Engineer",
+  "company": "Streamforge",
+  "location": "Bengaluru",
+  "min_years": 2,
+  "required": [
+   "Python",
+   "SQL",
+   "Spark",
+   "AWS"
+  ],
+  "preferred": [
+   "Hadoop",
+   "Kafka",
+   "Airflow",
+   "Docker",
+   "PostgreSQL"
+  ],
+  "description": "Build batch and streaming data pipelines with Spark and Airflow on AWS; model data for analytics."
+ },
+ {
+  "id": "j14",
+  "title": "Cloud Support Associate",
+  "company": "Skyvault",
+  "location": "Hyderabad",
+  "min_years": 0,
+  "required": [
+   "AWS",
+   "Linux",
+   "Computer Networks",
+   "Communication"
+  ],
+  "preferred": [
+   "Azure",
+   "Bash",
+   "Docker",
+   "Python"
+  ],
+  "description": "Help customers troubleshoot cloud infrastructure, networking and Linux servers on AWS."
+ },
+ {
+  "id": "j15",
+  "title": "UI/UX Designer",
+  "company": "Formfold",
+  "location": "Mumbai",
+  "min_years": 0,
+  "required": [
+   "Figma",
+   "UI/UX",
+   "Communication"
+  ],
+  "preferred": [
+   "HTML",
+   "CSS",
+   "Problem Solving",
+   "Agile"
+  ],
+  "description": "Research users, wireframe and prototype flows in Figma, and hand off polished designs to developers."
+ },
+ {
+  "id": "j16",
+  "title": "Business Intelligence Analyst",
+  "company": "Metricore",
+  "location": "Chennai",
+  "min_years": 1,
+  "required": [
+   "SQL",
+   "Power BI",
+   "Tableau",
+   "Excel",
+   "Data Visualization"
+  ],
+  "preferred": [
+   "Python",
+   "Statistics",
+   "Communication"
+  ],
+  "description": "Build BI dashboards and data models, define KPIs, and automate reporting for leadership."
+ },
+ {
+  "id": "j17",
+  "title": "Python Django Developer",
+  "company": "Codewell Edtech",
+  "location": "Kochi",
+  "min_years": 0,
+  "required": [
+   "Python",
+   "Django",
+   "PostgreSQL",
+   "REST APIs",
+   "Git"
+  ],
+  "preferred": [
+   "Docker",
+   "Redis",
+   "AWS",
+   "JavaScript"
+  ],
+  "description": "Develop Django web applications and REST APIs for an online learning platform."
+ },
+ {
+  "id": "j18",
+  "title": "Cybersecurity Analyst (Trainee)",
+  "company": "Shieldgrid",
+  "location": "Gurugram",
+  "min_years": 0,
+  "required": [
+   "Cybersecurity",
+   "Linux",
+   "Computer Networks",
+   "Python"
+  ],
+  "preferred": [
+   "Bash",
+   "SQL",
+   "Communication"
+  ],
+  "description": "Monitor security alerts, investigate incidents and run vulnerability assessments."
+ },
+ {
+  "id": "j19",
+  "title": "Generative AI Developer",
+  "company": "Promptworks",
+  "location": "Remote",
+  "min_years": 1,
+  "required": [
+   "Python",
+   "LLMs",
+   "FastAPI",
+   "Hugging Face"
+  ],
+  "preferred": [
+   "Docker",
+   "AWS",
+   "NLP",
+   "PostgreSQL",
+   "React"
+  ],
+  "description": "Build LLM-powered applications: retrieval pipelines, prompt design and FastAPI services."
+ },
+ {
+  "id": "j20",
+  "title": "Software Engineer (New Grad)",
+  "company": "Orbitstack",
+  "location": "Bengaluru",
+  "min_years": 0,
+  "required": [
+   "Data Structures",
+   "Algorithms",
+   "OOP",
+   "Java",
+   "SQL"
+  ],
+  "preferred": [
+   "Python",
+   "Git",
+   "System Design",
+   "Operating Systems",
+   "DBMS"
+  ],
+  "description": "Solve problems with strong data structures and algorithms, write clean object-oriented code, and ship backend features."
+ }
+]
