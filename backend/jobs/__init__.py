@@ -43,16 +43,14 @@ def search_jobs(q, location="India", kind="all", platforms=None, remote=False, r
 
     with ThreadPoolExecutor(max_workers=max(1, len(active))) as pool:
         futures = [pool.submit(run, s) for s in active]
-        for f in futures:
+        for s, f in zip(active, futures):
             try:
-                s, jobs = f.result()
+                _, jobs = f.result()
                 status.append({"key": s["key"], "name": s["name"], "ok": True, "count": len(jobs)})
                 results.extend(jobs)
             except SourceError as e:
-                s = active[futures.index(f)]
                 status.append({"key": s["key"], "name": s["name"], "ok": False, "error": str(e), "count": 0})
             except Exception as e:  # never let one broken source fail the search
-                s = active[futures.index(f)]
                 status.append({"key": s["key"], "name": s["name"], "ok": False, "error": f"unexpected: {e.__class__.__name__}", "count": 0})
 
     for s in SOURCES:

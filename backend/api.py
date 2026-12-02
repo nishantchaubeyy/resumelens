@@ -119,6 +119,14 @@ def history_delete(sid):
     return jsonify(ok=True)
 
 
+@bp.delete("/history")
+@login_required
+def history_clear():
+    current_user.scans.delete()
+    db.session.commit()
+    return jsonify(ok=True)
+
+
 @bp.get("/saved")
 @login_required
 def saved():

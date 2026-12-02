@@ -12,7 +12,10 @@ login_manager = LoginManager()
 
 @login_manager.user_loader
 def load_user(uid):
-    return db.session.get(User, int(uid))
+    try:
+        return db.session.get(User, int(uid))
+    except (TypeError, ValueError):
+        return None
 
 
 @login_manager.unauthorized_handler

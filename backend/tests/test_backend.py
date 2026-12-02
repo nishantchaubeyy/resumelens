@@ -4,7 +4,7 @@ import pytest
 import responses
 
 from backend.app import create_app
-from backend.jobs.base import cache, platform_of
+from backend.jobs.base import cache, platform_of, words_match
 from backend.jobs.links import platform_links
 from backend.nlp import ats_score, extract_skills, parse_resume, rank_jobs
 from backend.nlp.parser import experience_years
@@ -214,6 +214,16 @@ def test_users_cannot_touch_each_others_history(app):
     a.post("/api/auth/register", json={"name": "A", "email": "a@x.com", "password": "password1"})
     b.post("/api/auth/register", json={"name": "B", "email": "b@x.com", "password": "password1"})
     a.post("/api/history", json={"id": "a-9", "ts": 1})
+    b.post("/api/history", json={"id": "b-1", "ts": 2})
     assert b.delete("/api/history/a-9").status_code == 404
     assert b.post("/api/history", json={"id": "a-9", "ts": 2}).status_code == 404
+    assert len(b.get("/api/history").get_json()["items"]) == 1
+    assert b.delete("/api/history").status_code == 200
     assert b.get("/api/history").get_json()["items"] == []
+    assert len(a.get("/api/history").get_json()["items"]) == 1
+
+
+def test_words_match_ignores_generic_role_words():
+    assert words_match("python developer", "Backend Python Engineer", "flask")
+    assert not words_match("python developer", "WordPress Theme Developer", "php")
+    assert words_match("software developer", "Senior Software Developer", "")

@@ -131,10 +131,19 @@ def get_json(url, *, params=None, headers=None):
         raise SourceError("invalid JSON response") from e
 
 
+_GENERIC_TERMS = {
+    "developer", "engineer", "intern", "internship", "job", "jobs",
+    "junior", "senior", "sr", "jr", "associate", "lead", "trainee",
+    "graduate", "fresher", "remote", "software",
+}
+
+
 def words_match(query: str, *fields) -> bool:
     """Local keyword filter for feeds that ignore the search parameter."""
     terms = [t for t in re.findall(r"[a-z0-9+#.]+", (query or "").lower()) if len(t) > 1]
     if not terms:
         return True
+    specific = [t for t in terms if t not in _GENERIC_TERMS]
+    check = specific or terms
     hay = " ".join(f or "" for f in fields).lower()
-    return any(t in hay for t in terms)
+    return any(t in hay for t in check)

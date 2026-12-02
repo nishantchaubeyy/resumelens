@@ -62,7 +62,7 @@ Search results are cached in memory (JSearch and Adzuna for 1 hour, remote feeds
 pytest -q backend/tests
 ```
 
-There are 16 tests. They cover skill extraction, resume parsing, merging overlapping internship dates, job ranking, each job source (mocked with `responses`, so no network or keys are needed), de-duplication, quota-error handling, file upload (TXT and DOCX), sign-up and login, and isolation of each user's history.
+There are 17 tests. They cover skill extraction, resume parsing, merging overlapping internship dates, job ranking, keyword filtering on remote boards, each job source (mocked with `responses`, so no network or keys are needed), de-duplication, quota-error handling, file upload (TXT and DOCX), sign-up and login, and isolation of each user's history.
 
 ## API
 
@@ -75,7 +75,7 @@ There are 16 tests. They cover skill extraction, resume parsing, merging overlap
 | `POST /api/jobs/search` | `{q, location, kind: all\|job\|internship, platforms[], remote, resume_text}` | `{jobs[], sources[], by_platform, links[]}`, with each job's `match`, `matched` and `missing` skills |
 | `POST /api/jobs/rank` | `{resume_text, jobs[]}` | jobs ranked by match |
 | `POST /api/auth/register` / `login` / `logout`, `GET /api/auth/me` | `{name, email, password}` | `{user}` |
-| `GET/POST /api/history`, `DELETE /api/history/<id>` | scan item | login required |
+| `GET/POST /api/history`, `DELETE /api/history`, `DELETE /api/history/<id>` | scan item | login required |
 | `GET /api/saved`, `POST /api/saved/toggle` | job summary | login required |
 
 ## How the scoring works

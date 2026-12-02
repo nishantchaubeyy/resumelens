@@ -10,7 +10,9 @@ from .skills import extract_skills
 def extract_text(filename: str, data: bytes) -> str:
     name = (filename or "").lower()
     if name.endswith(".txt"):
-        return data.decode("utf-8", errors="ignore")
+        if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return data.decode("utf-16", errors="ignore")
+        return data.decode("utf-8-sig", errors="ignore")
     if name.endswith(".docx"):
         import docx  # python-docx
 
