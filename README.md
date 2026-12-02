@@ -62,7 +62,7 @@ Search results are cached in memory (JSearch and Adzuna for 1 hour, remote feeds
 pytest -q backend/tests
 ```
 
-There are 17 tests. They cover skill extraction, resume parsing, merging overlapping internship dates, job ranking, keyword filtering on remote boards, each job source (mocked with `responses`, so no network or keys are needed), de-duplication, quota-error handling, file upload (TXT and DOCX), sign-up and login, and isolation of each user's history.
+There are 19 tests. They cover skill extraction, resume parsing (including heading variants such as "Technical Skills:" or "Education & Certifications"), different resumes getting different scores, merging overlapping internship dates, job ranking, keyword filtering on remote boards, each job source (mocked with `responses`, so no network or keys are needed), de-duplication, quota-error handling, file upload (TXT and DOCX), sign-up and login, and isolation of each user's history.
 
 ## API
 

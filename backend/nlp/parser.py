@@ -32,17 +32,41 @@ def extract_text(filename: str, data: bytes) -> str:
 
 # ---------------------------------------------------------------- sections
 
-HEADINGS = [
-    ("summary", r"^(professional |career )?(summary|objective|profile|about me)$"),
-    ("education", r"^(education|academic (details|background|qualifications?)|educational qualifications?)$"),
-    ("experience", r"^((work|professional|relevant|industry) )?(experience|employment( history)?|internships?|work history|internship experience)$"),
-    ("projects", r"^((academic|personal|key|major) )?projects?$"),
-    ("skills", r"^((technical|key|core) )?skills?( (&|and) (tools|technologies|interests))?$|^tech(nical)? stack$|^technologies$"),
-    ("certifications", r"^(certifications?|courses|certifications? (&|and) courses|licenses)$"),
-    ("achievements", r"^(achievements|awards|accomplishments|honou?rs|extra.?curricular( activities)?|positions? of responsibility|leadership)$"),
-    ("other", r"^(hobbies|interests|languages|publications|references|declaration|personal details)$"),
+HEAD_KEYWORDS = [
+    ("summary", r"^(professional |career |personal )?(summary|objective|profile|about me|about)\b"),
+    ("education", r"^(education|academic|educational|qualifications?|scholastic)\b"),
+    ("experience", r"^((work|professional|relevant|industry|internship|employment) )?(experience|employment|internships?|work history|career history)\b"),
+    ("projects", r"^((academic|personal|key|major|selected|notable|technical) )?projects?\b"),
+    ("skills", r"^((technical|key|core|professional|it) )?(skills?|competenc|tech(nical)? stack|technologies|tools)"),
+    ("certifications", r"^(certifications?|certificates?|courses|licen[sc]es|trainings?)\b"),
+    ("achievements", r"^(achievements|awards|accomplishments|honou?rs|extra.?curricular|co.?curricular|positions? of responsibility|leadership|activities|volunteer)"),
+    ("other", r"^(hobbies|interests|languages known|languages|publications|references|declaration|personal (details|information))\b"),
 ]
-HEADINGS = [(k, re.compile(r)) for k, r in HEADINGS]
+HEAD_KEYWORDS = [(k, re.compile(r)) for k, r in HEAD_KEYWORDS]
+
+
+def heading_of(line: str):
+    """Return (section, rest) if the line is a section heading, else None.
+
+    A heading is short, starts with a section keyword and looks like a heading:
+    ALL CAPS, ends with a colon, or Title Case. "Skills: Python, SQL" is a heading
+    whose remainder "Python, SQL" stays in the skills section.
+    """
+    raw = re.sub(r"^[^A-Za-z]+", "", line)
+    ci = raw.find(":")
+    head = raw[:ci] if 0 < ci < 40 else raw
+    head = re.sub(r"[\-–—|•_*#\s]+$", "", head).strip()
+    h = head.lower()
+    if not h or len(h) > 40 or re.search(r"\d|@", h) or len(h.split()) > 5:
+        return None
+    key = next((k for k, rx in HEAD_KEYWORDS if rx.match(h)), None)
+    if not key:
+        return None
+    caps = head == head.upper()
+    title = all(len(w) <= 3 or w[0].isupper() or w[0] == "&" for w in head.split())
+    if not (caps or ci > 0 or title):
+        return None
+    return key, (raw[ci + 1:].strip() if ci > 0 else "")
 
 
 def split_sections(text: str) -> dict:
@@ -51,11 +75,12 @@ def split_sections(text: str) -> dict:
         line = raw.strip()
         if not line:
             continue
-        h = re.sub(r"[:\-–—|•]+$", "", line.lower()).strip()
-        hit = next((k for k, rx in HEADINGS if len(h) < 45 and rx.match(h)), None)
-        if hit:
-            cur = hit
+        hd = heading_of(line)
+        if hd:
+            cur, rest = hd
             out.setdefault(cur, [])
+            if rest:
+                out[cur].append(rest)
             continue
         out.setdefault(cur, []).append(line)
     return out

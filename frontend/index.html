@@ -54,6 +54,8 @@ nav.scroll::-webkit-scrollbar{display:none}
 nav a{flex:none;padding:8px 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;transition:background .15s,color .15s}
 nav a:hover{background:var(--soft);color:var(--ink)}
 nav a[aria-current=page]{color:var(--blue);background:var(--bluebg)}
+.subtabs{margin-bottom:18px}.subtabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
+.subtabs a[aria-selected=true]{background:var(--bluebg);color:var(--blue)}
 .right{display:flex;align-items:center;gap:8px;flex:none}
 .who{font-size:13px;font-weight:600;color:var(--mute);background:var(--soft);padding:6px 11px;border-radius:999px;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
 
@@ -94,7 +96,12 @@ label{font-weight:600;font-size:13.5px;display:block;margin-bottom:5px}
 .drop-ic{width:42px;height:42px;border-radius:12px;background:var(--bluebg);color:var(--blue);display:grid;place-items:center;margin:0 auto 10px}
 .loaded{border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:12px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
 .loaded-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.loaded-name{display:flex;align-items:center;gap:8px;font-weight:700;overflow-wrap:anywhere}
+.loaded-top>div:first-child{min-width:0;flex:1}
+.loaded-name{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+.loaded-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.loaded{flex:0 0 auto}
+.loaded-name .badge{flex:none}
+.right{margin-left:auto}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--okbg);color:var(--ok);white-space:nowrap}
 .badge.info{background:var(--bluebg);color:var(--blue)}
 .pane textarea{flex:1;min-height:185px;font-size:14px}
@@ -232,7 +239,8 @@ legend{font-weight:600;font-size:13.5px;margin-bottom:7px;padding:0;display:flex
   .who,#ctaTop{display:none}
   .panes{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:600px){
+@media(max-width:700px){.bar{flex-wrap:wrap;row-gap:4px}nav.scroll{order:3;flex:1 0 100%}nav a{flex:1;text-align:center;padding:8px 6px}.pane{min-height:0}}
+@media(max-width:600px){.loaded-top{flex-wrap:wrap}
   .lf,.filters{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .check{grid-template-columns:26px minmax(0,1fr)}.check p{grid-column:2}
@@ -264,19 +272,15 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
    ResumeLens
   </a>
   <nav class="scroll" aria-label="Sections">
-   <a href="#scan">Scan</a>
-   <a href="#report">Report</a>
-   <a href="#matches">Jobs</a>
-   <a href="#live">Live search</a>
-   <a href="#gaps">Skill gaps</a>
-   <a href="#dashboard">Dashboard</a>
-   <a href="#how">How it works</a>
+   <a href="#scan" data-nav="scan">Scan</a>
+   <a href="#report" data-nav="report">Report</a>
+   <a href="#live" data-nav="jobs">Jobs</a>
+   <a href="#dashboard" data-nav="dashboard">Dashboard</a>
   </nav>
   <div class="right">
-   <span class="who" id="who">Guest</span>
+   <span class="who" id="who" hidden>Guest</span>
    <button class="icon-btn" id="themeBtn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme"></button>
    <button class="ghost sm" id="authBtn" hidden>Log in</button>
-   <a class="btn sm" href="#scan" id="ctaTop">New scan</a>
   </div>
  </div>
 </header>
@@ -361,6 +365,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 <!-- REPORT -->
 <section class="view band" id="v-report"><div class="wrap">
+ <div id="staleNote" class="note w" hidden>You loaded <b id="staleName"></b> but this report is still for an earlier resume. <button type="button" class="link" id="staleScan">Scan it now</button></div>
  <div id="sampleNote" class="note" hidden>Showing a <b>sample report</b> (fictional student resume vs. sample job). <a href="#scan">Scan your own resume</a> to get personalized feedback.</div>
  <div class="report">
   <aside class="side" id="side"></aside>
@@ -370,6 +375,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 <!-- MATCHES -->
 <section class="view band" id="v-matches"><div class="wrap">
+ <div class="seg subtabs" role="tablist" aria-label="Job lists"><a href="#live" role="tab" aria-selected="false">Live jobs</a><a href="#matches" role="tab" aria-selected="true">Sample jobs</a></div>
  <h2>Jobs ranked by your fit</h2>
  <p class="muted" id="matchIntro" style="margin:6px 0 0"></p>
  <div class="filters">
@@ -384,6 +390,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 <!-- LIVE JOBS -->
 <section class="view band" id="v-live"><div class="wrap">
+ <div class="seg subtabs" role="tablist" aria-label="Job lists"><a href="#live" role="tab" aria-selected="true">Live jobs</a><a href="#matches" role="tab" aria-selected="false">Sample jobs</a></div>
  <h2>Live jobs and internships</h2>
  <p class="muted" style="margin:6px 0 16px;max-width:72ch">Search across LinkedIn, Internshala, Unstop, Wellfound, Naukri, Indeed and remote boards in one place, ranked by fit with your resume.</p>
  <div class="note w" id="liveOff" hidden><b>Live search needs the Flask server.</b> Start it locally with <code>flask --app backend.app run</code> and open <code>http://localhost:5000</code>. Direct platform search links on the right still work anytime.</div>
@@ -425,6 +432,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 <!-- GAPS -->
 <section class="view band" id="v-gaps"><div class="wrap">
+ <a href="#report" class="small" style="display:inline-block;margin-bottom:10px;font-weight:600">← Back to report</a>
  <h2>Skills that raise your matches most</h2>
  <p class="muted" id="gapIntro" style="margin:6px 0 18px"></p>
  <div class="two">
@@ -620,17 +628,29 @@ Flutter:'https://docs.flutter.dev/get-started',MongoDB:'https://learn.mongodb.co
 const learnUrl=s=>LEARN[s]||'https://www.freecodecamp.org/news/search/?query='+encodeURIComponent(s);
 
 /* ---------- Parsing ---------- */
-const HEAD=[['summary',/^(professional |career )?(summary|objective|profile|about me)$/],['education',/^(education|academic (details|background|qualifications?)|educational qualifications?)$/],
-['experience',/^((work|professional|relevant|industry) )?(experience|employment( history)?|internships?|work history|internship experience)$/],['projects',/^((academic|personal|key|major) )?projects?$/],
-['skills',/^((technical|key|core) )?skills?( (&|and) (tools|technologies|interests))?$|^tech(nical)? stack$|^technologies$/],['certifications',/^(certifications?|courses|certifications? (&|and) courses|licenses)$/],
-['achievements',/^(achievements|awards|accomplishments|honou?rs|extra.?curricular( activities)?|positions? of responsibility|leadership)$/]
-];
+const HEADKW=[['summary',/^(professional |career |personal )?(summary|objective|profile|about me|about)\b/],
+['education',/^(education|academic|educational|qualifications?|scholastic)\b/],
+['experience',/^((work|professional|relevant|industry|internship|employment) )?(experience|employment|internships?|work history|career history)\b/],
+['projects',/^((academic|personal|key|major|selected|notable|technical) )?projects?\b/],
+['skills',/^((technical|key|core|professional|it) )?(skills?|competenc|tech(nical)? stack|technologies|tools)/],
+['certifications',/^(certifications?|certificates?|courses|licen[sc]es|trainings?)\b/],
+['achievements',/^(achievements|awards|accomplishments|honou?rs|extra.?curricular|co.?curricular|positions? of responsibility|leadership|activities|volunteer)/],
+['other',/^(hobbies|interests|languages known|languages|publications|references|declaration|personal (details|information))\b/]];
+/* A line is a heading when it is short, has a section keyword at its start, and looks like a heading
+   (ALL CAPS, ends with a colon, or Title Case). "Skills: Python, SQL" counts too, keeping "Python, SQL". */
+function headingOf(line){
+  const raw=line.replace(/^[^A-Za-z]+/,''),ci=raw.indexOf(':'),head=(ci>0&&ci<40?raw.slice(0,ci):raw).replace(/[\-–—|•_*#\s]+$/,'').trim();
+  const h=head.toLowerCase();
+  if(!h||h.length>40||/\d|@/.test(h)||h.split(/\s+/).length>5)return null;
+  const hit=HEADKW.find(([,r])=>r.test(h));if(!hit)return null;
+  const caps=head===head.toUpperCase(),colon=ci>0,title=head.split(/\s+/).every(w=>w.length<=3||/^[A-Z&]/.test(w));
+  if(!(caps||colon||title))return null;
+  return{key:hit[0],rest:ci>0?raw.slice(ci+1).trim():''}}
 function sections(text){
   const out={top:[]};let cur='top';
-  for(const raw of text.split('\n')){const l=raw.trim();if(!l)continue;
-    const h=l.toLowerCase().replace(/[:\-–—|•]+$/,'').trim();
-    const m=h.length<45&&HEAD.find(([,r])=>r.test(h));
-    if(m){cur=m[0];out[cur]=out[cur]||[];continue}
+  for(const r of text.split('\n')){const l=r.trim();if(!l)continue;
+    const hd=headingOf(l);
+    if(hd){cur=hd.key;out[cur]=out[cur]||[];if(hd.rest)out[cur].push(hd.rest);continue}
     (out[cur]=out[cur]||[]).push(l)}
   return out}
 const MON='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
@@ -836,10 +856,11 @@ function buildReport(p,a,jd,title,src){
   return{title,match,sc,issues,hard,soft,search,recruiter,format}}
 
 /* ---------- State ---------- */
-let P=null,A=null,M=[],R=null,isSample=true,fileName='',CUR='';
+let P=null,A=null,M=[],R=null,isSample=true,fileName='',CUR='',SCANNED_AT='',JD_USER=false,LQ_USER=false;
 const W={text:'',name:'',sample:false};
 function analyse(text,fname,jd,title,sample,save){
-  CUR=text;P=parseResume(text);A=atsScore(P);M=matchJobs(P);R=buildReport(P,A,jd,title,fname);isSample=sample;fileName=fname;
+  CUR=text;SCANNED_AT=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});P=parseResume(text);A=atsScore(P);M=matchJobs(P);R=buildReport(P,A,jd,title,fname);isSample=sample;fileName=fname;
+  if(!LQ_USER&&$('#lq'))$('#lq').value=suggestQuery();
   $('#sampleNote').hidden=!sample;renderReport();renderJobs();renderGaps();renderLiveQuick();
   if(save)put({id:'a-'+Date.now(),ts:Date.now(),file:fname,name:P.name,score:A.total,match:R.match,job:title,
     top:M.slice(0,3).map(m=>({t:m.job.title,s:m.score})),text:text.slice(0,60000),jd:jd.slice(0,20000)})}
@@ -894,8 +915,10 @@ function renderReport(){
    <div style="display:grid;gap:8px;margin-top:16px">
     <a class="btn" href="#scan">Edit &amp; rescan</a>
     <button type="button" class="ghost" id="printBtn">Print / Save PDF</button>
-    <a class="btn ghost" href="#matches">Compare other jobs</a>
-   </div>`;
+    <a class="btn ghost" href="#gaps">Skill gaps &amp; learning plan</a>
+    <a class="btn ghost" href="#live">Find matching jobs</a>
+   </div>
+   <p class="small muted" style="text-align:center;margin:12px 0 0">Scanned ${esc(SCANNED_AT)} · <a href="#how">How scoring works</a></p>`;
   const hm=r.hard.filter(x=>x.has).length,sm=r.soft.filter(x=>x.has).length;
   const fixes=topFixes(r);
   $('#main').innerHTML=`
@@ -1027,9 +1050,16 @@ async function readFile(f){
 async function handleFile(f){if(!f)return;
   if(f.size>5e6){setStatus('That file is over 5 MB.');return}
   setStatus('<span class="spin"></span> Reading '+esc(f.name)+'…');
-  try{const t=await readFile(f);if(t.replace(/\s/g,'').length<80){setStatus('Very little text found. If this is a scanned PDF, paste the text instead.');return}
-    Object.assign(W,{text:t,name:f.name,sample:false});renderRes();setStatus('Resume loaded! Add a job description and click Scan.')}
-  catch(e){setStatus('Could not read file: '+esc(e.message))}}
+  try{const t=await readFile(f);if(t.replace(/\s/g,'').length<80){setStatus('Very little text was found in '+esc(f.name)+'. It may be a scanned image PDF: paste the text instead.');showToast('No readable text in '+f.name);return}
+    Object.assign(W,{text:t,name:f.name,sample:false});renderRes();setStatus('');autoScan()}
+  catch(e){const m=/load https?:/.test(e.message)?'The PDF/DOCX reader could not load (no internet?). Paste the resume text instead.':e.message;setStatus('Could not read '+esc(f.name)+': '+esc(m));showToast('Could not read '+f.name)}}
+function renderStale(){const st=!!W.text&&W.text!==CUR;$('#staleNote').hidden=!st;if(st)$('#staleName').textContent=W.name}
+/* Scan straight after a resume is loaded. If the user hasn't chosen a job, match against the best-fitting sample job. */
+function autoScan(){
+  if(!W.text)return;
+  if(!JD_USER||$('#jd').value.trim().length<60){const best=matchJobs(parseResume(W.text))[0];if(best)pickJob(best.job.id)}
+  doScan();
+  if(R)showToast(`${W.name}: resume health ${A.total}/100 · ${R.match}% match with ${R.title}`)}
 function doScan(){
   const jd=$('#jd').value.trim();
   if(!W.text){setStatus('Upload or paste your resume first.');return}
@@ -1133,7 +1163,9 @@ async function logout(){try{await api('/api/auth/logout',{method:'POST'})}catch(
 const VIEWS=['scan','report','matches','live','gaps','dashboard','how'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'scan';
   VIEWS.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));
-  document.querySelectorAll('nav.scroll a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const nv={scan:'scan',report:'report',gaps:'report',matches:'jobs',live:'jobs',dashboard:'dashboard',how:''}[v];
+  document.querySelectorAll('nav.scroll a').forEach(a=>{if(a.dataset.nav===nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='report')renderStale();
   if(v==='dashboard')drawTrend()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
@@ -1145,11 +1177,12 @@ fi.addEventListener('change',()=>{handleFile(fi.files[0]);fi.value=''});
 drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 
 document.querySelectorAll('#resMode button').forEach(b=>b.addEventListener('click',()=>setResMode(b.dataset.rmode)));
-$('#pasteUse').addEventListener('click',()=>{const t=$('#paste').value;if(t.trim().length<80){setStatus('Paste the full resume text (at least a few lines).');return}Object.assign(W,{text:t,name:'Pasted resume',sample:false});renderRes();setStatus('Resume text loaded! Press Scan & View Report.')});
-$('#sampleBtn').addEventListener('click',()=>{Object.assign(W,{text:SAMPLE,name:'Aarav_Mehta_Resume.pdf',sample:true});renderRes();if(!$('#jd').value.trim())pickJob('j1');setStatus('Sample resume loaded.')});
-$('#pick').addEventListener('change',e=>{if(e.target.value)pickJob(e.target.value)});
-$('#jd').addEventListener('input',updateJdMeta);
-$('#jdClear').addEventListener('click',()=>{$('#jd').value='';$('#pick').value='';updateJdMeta()});
+$('#pasteUse').addEventListener('click',()=>{const t=$('#paste').value;if(t.trim().length<80){setStatus('Paste the full resume text (at least a few lines).');return}Object.assign(W,{text:t,name:'Pasted resume',sample:false});$('#paste').value='';renderRes();setStatus('');autoScan()});
+$('#sampleBtn').addEventListener('click',()=>{Object.assign(W,{text:SAMPLE,name:'Aarav_Mehta_Resume.pdf',sample:true});renderRes();setStatus('');autoScan()});
+$('#pick').addEventListener('change',e=>{if(e.target.value){pickJob(e.target.value);JD_USER=true}});
+$('#jd').addEventListener('input',()=>{JD_USER=true;updateJdMeta()});
+$('#staleScan').addEventListener('click',()=>{doScan()});
+$('#jdClear').addEventListener('click',()=>{$('#jd').value='';$('#pick').value='';JD_USER=false;updateJdMeta();$('#jd').focus()});
 $('#scanBtn').addEventListener('click',doScan);
 ['q','loc','entry','msort'].forEach(id=>$('#'+id).addEventListener('input',renderJobs));
 $('#gname').addEventListener('change',e=>{store.guest=e.target.value.trim().slice(0,60);localSave();renderAcct()});
@@ -1163,7 +1196,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='resClear'){W.text='';renderRes();return}
   if(b.id==='resEdit'){const w=$('#resPreviewWrap');w.hidden=!w.hidden;b.textContent=w.hidden?'Edit text':'Hide text';return}
-  if(b.id==='resSaveEdit'){const t=$('#resEditArea').value;if(t.trim().length<40){showToast('Resume text is too short');return}W.text=t;W.sample=false;renderRes();showToast('Resume text updated');return}
+  if(b.id==='resSaveEdit'){const t=$('#resEditArea').value;if(t.trim().length<40){showToast('Resume text is too short');return}W.text=t;W.sample=false;renderRes();autoScan();return}
   if(b.id==='printBtn'){window.print();return}
   if(b.dataset.quick){$('#lq').value=b.dataset.quick;liveSearch();return}
   if(b.dataset.expand){const p=b.previousElementSibling;const exp=p.classList.toggle('clamp');b.textContent=exp?'Read more':'Show less';return}
@@ -1226,6 +1259,7 @@ analyse(SAMPLE,'Aarav_Mehta_Resume.pdf',jobText(JOBS[0]),JOBS[0].title,true,fals
 $('#lq').value=suggestQuery();
 $('#liveForm').addEventListener('submit',liveSearch);
 ['lq','lloc','lkind'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(!LIVE.loading)renderLive()}));
+$('#lq').addEventListener('input',()=>{LQ_USER=true});
 $('#lsort').addEventListener('change',renderLive);
 $('#authBtn').addEventListener('click',()=>store.mode==='server'?logout():openAuth('login'));
 $('#authForm').addEventListener('submit',submitAuth);

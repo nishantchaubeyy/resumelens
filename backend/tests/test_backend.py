@@ -227,3 +227,36 @@ def test_words_match_ignores_generic_role_words():
     assert words_match("python developer", "Backend Python Engineer", "flask")
     assert not words_match("python developer", "WordPress Theme Developer", "php")
     assert words_match("software developer", "Senior Software Developer", "")
+
+
+def test_heading_variants_are_recognised():
+    from backend.nlp.parser import split_sections
+    text = """Neha Gupta
+TECHNICAL SKILLS
+Python, SQL
+Work Experience:
+Data Intern, Acme, Jan 2024 - Jun 2024
+Education & Certifications
+B.Tech, 2020 - 2024
+Skills: Excel, Power BI
+Experience with Python is a plus"""
+    sec = split_sections(text)
+    assert sec["skills"][:2] == ["Python, SQL", "Excel, Power BI"]
+    assert sec["experience"][0].startswith("Data Intern")
+    assert "B.Tech, 2020 - 2024" in sec["education"]
+    # an ordinary sentence starting with a keyword is not a heading
+    assert "Experience with Python is a plus" in sec["skills"]
+
+
+def test_different_resumes_get_different_scores():
+    weak = parse_resume("""Rahul Verma
+rahul@example.com
+Objective
+I am a hardworking go-getter looking for a job.
+Education
+BCA, City College, 2021 - 2024
+Skills
+MS Office, communication, HTML""")
+    strong = parse_resume(RESUME)
+    assert ats_score(weak)["total"] < 45 < ats_score(strong)["total"]
+    assert set(weak["skills"]) != set(strong["skills"])
