@@ -23,9 +23,19 @@ def _default_db_uri() -> str:
     url = os.getenv("DATABASE_URL")
     if url:
         return url.replace("postgres://", "postgresql://", 1) if url.startswith("postgres://") else url
-    db_dir = Path(tempfile.gettempdir()) if os.getenv("VERCEL") else (ROOT / "instance")
-    db_dir.mkdir(parents=True, exist_ok=True)
-    return f"sqlite:///{db_dir / 'resumelens.db'}"
+    if not os.getenv("VERCEL") and not os.getenv("VERCEL_ENV"):
+        inst = ROOT / "instance"
+        try:
+            inst.mkdir(parents=True, exist_ok=True)
+            probe = inst / ".write_test"
+            probe.touch()
+            probe.unlink()
+            return f"sqlite:///{inst / 'resumelens.db'}"
+        except OSError:
+            pass
+    tmp_dir = Path(tempfile.gettempdir())
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    return f"sqlite:///{tmp_dir / 'resumelens.db'}"
 
 
 def create_app(test_config=None):
