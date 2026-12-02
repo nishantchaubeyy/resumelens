@@ -4,6 +4,7 @@ Run from the project root:
     flask --app backend.app run --debug
 """
 import os
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,11 +19,20 @@ from .models import db  # noqa: E402
 FRONTEND = ROOT / "frontend"
 
 
+def _default_db_uri() -> str:
+    url = os.getenv("DATABASE_URL")
+    if url:
+        return url.replace("postgres://", "postgresql://", 1) if url.startswith("postgres://") else url
+    db_dir = Path(tempfile.gettempdir()) if os.getenv("VERCEL") else (ROOT / "instance")
+    db_dir.mkdir(parents=True, exist_ok=True)
+    return f"sqlite:///{db_dir / 'resumelens.db'}"
+
+
 def create_app(test_config=None):
     app = Flask(__name__, static_folder=None)
     app.config.update(
         SECRET_KEY=os.getenv("SECRET_KEY", "dev-only-change-me"),
-        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL", f"sqlite:///{ROOT / 'instance' / 'resumelens.db'}"),
+        SQLALCHEMY_DATABASE_URI=(test_config or {}).get("SQLALCHEMY_DATABASE_URI") or _default_db_uri(),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         MAX_CONTENT_LENGTH=6 * 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
@@ -32,7 +42,6 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
-    (ROOT / "instance").mkdir(exist_ok=True)
 
     db.init_app(app)
     auth.login_manager.init_app(app)

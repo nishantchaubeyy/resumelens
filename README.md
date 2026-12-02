@@ -2,7 +2,7 @@
 
 ResumeLens reads a resume the way an applicant tracking system (ATS) does. It compares the resume with a job description and gives a match rate, the missing keywords and specific fixes. It also searches live jobs and internships from LinkedIn, Internshala, Unstop, Wellfound, Naukri, Indeed and remote job boards, and ranks every listing by how well it fits the resume.
 
-**Stack:** HTML/CSS/JavaScript frontend, Python Flask backend, SQLite database, classical NLP with scikit-learn.
+**Stack:** HTML/CSS/JavaScript frontend, Python Flask backend, SQLite database, classical NLP with TF-IDF.
 
 ## Features
 
@@ -120,13 +120,13 @@ requirements.txt, .env.example
 
 ## Deploying
 
-Any host that runs Python works, for example Render or Railway:
+Any host that runs Python works, including Vercel (`pyproject.toml` sets `entrypoint = "backend.app:app"`), Render, or Railway:
 
 ```bash
 gunicorn "backend.app:create_app()"
 ```
 
-Set `SECRET_KEY` and your API keys as environment variables. SQLite is fine for a demo. For production, set `DATABASE_URL` to a Postgres database.
+Set `SECRET_KEY` and your API keys as environment variables. SQLite is fine for local use (on Vercel, SQLite defaults to `/tmp/resumelens.db` which is ephemeral across cold starts). For persistent production storage, set `DATABASE_URL` to a Postgres database.
 
 ## Notes
 

@@ -481,8 +481,8 @@ fit    = 100·(0.7·skill + 0.3·text) − experience penalty</code></pre>
    <table class="stack"><thead><tr><th>Route</th><th>Purpose</th><th>Library</th></tr></thead><tbody>
    <tr><td><code>POST /api/upload</code></td><td>PDF/DOCX/TXT to text</td><td>pdfplumber, python-docx</td></tr>
    <tr><td><code>POST /api/parse</code></td><td>Profile, skills, health score</td><td>re, skill taxonomy</td></tr>
-   <tr><td><code>POST /api/jobs/search</code></td><td>Search, dedupe and rank live jobs</td><td>requests, scikit-learn</td></tr>
-   <tr><td><code>POST /api/jobs/rank</code></td><td>Rank any job list</td><td>scikit-learn TF-IDF</td></tr>
+   <tr><td><code>POST /api/jobs/search</code></td><td>Search, dedupe and rank live jobs</td><td>requests, TF-IDF</td></tr>
+   <tr><td><code>POST /api/jobs/rank</code></td><td>Rank any job list</td><td>TF-IDF cosine similarity</td></tr>
    <tr><td><code>/api/auth/*</code></td><td>Register, log in, log out</td><td>Flask-Login, Werkzeug</td></tr>
    <tr><td><code>/api/history</code>, <code>/api/saved</code></td><td>Per-user scans and saved jobs</td><td>Flask-SQLAlchemy, SQLite</td></tr>
    </tbody></table>
